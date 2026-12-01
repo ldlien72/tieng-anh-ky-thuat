@@ -1,9 +1,9 @@
 /* Service worker — lưu toàn bộ tệp để học offline */
-const CACHE='takt-v4';
-const ASSETS=['./','./index.html','./manifest.json','./css/app.css','./js/lessons.js','./js/data.js','./js/store.js','./js/speech.js','./js/voice.js','./js/core.js','./js/app.js','./js/views1.js','./js/views2.js',
+const CACHE='takt-v5';
+const ASSETS=['./','./index.html','./manifest.json','./css/app.css','./js/lessons.js','./js/data.js','./js/store.js','./js/speech.js','./js/voice.js','./js/acoustic.js','./js/asr.js','./js/asr-worker.js','./js/core.js','./js/app.js','./js/views1.js','./js/views2.js',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-192-maskable.png','./icons/icon-512-maskable.png','./icons/apple-touch-icon.png','./icons/favicon-32.png'];
 self.addEventListener('install',ev=>{ ev.waitUntil((async()=>{ const c=await caches.open(CACHE); await c.addAll(ASSETS); await self.skipWaiting(); })()); });
-self.addEventListener('activate',ev=>{ ev.waitUntil((async()=>{ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))); await self.clients.claim(); })()); });
+self.addEventListener('activate',ev=>{ ev.waitUntil((async()=>{ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('takt-')&&k!==CACHE).map(k=>caches.delete(k))); await self.clients.claim(); })()); });
 self.addEventListener('fetch',ev=>{
   const req=ev.request; if(req.method!=='GET') return;
   const url=new URL(req.url); if(url.origin!==self.location.origin) return;

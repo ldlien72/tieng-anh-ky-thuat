@@ -102,9 +102,9 @@
 
   /* ---------- Nhận dạng giọng nói ---------- */
   function recSupported(){ return !!(w.SpeechRecognition||w.webkitSpeechRecognition); }
-  function createRec(){
-    const C=w.SpeechRecognition||w.webkitSpeechRecognition; if(!C) return null;
-    const r=new C(); r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=4; return r;
+  function createRec(o){
+    o=o||{}; const C=w.SpeechRecognition||w.webkitSpeechRecognition; if(!C) return null;
+    const r=new C(); r.lang=o.lang||'en-US'; r.interimResults=true; r.continuous=o.continuous!==false; r.maxAlternatives=5; return r;
   }
 
   /* ---------- Từ điển tra nhanh ---------- */

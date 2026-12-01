@@ -23,39 +23,94 @@
       '</div>';
   };
   function expectedDir(t){ t=t.trim(); if(!/\?$/.test(t)) return 'down'; return /^(what|where|who|whose|which|why|how|when)\b/i.test(t)?'down':'up'; }
-  E.speakResultHTML=function(text, res, sentence){
-    if(!(res.alts&&res.alts.length)){
-      const msg=res.errMsg||(w.ENMicMsg&&w.ENMicMsg[res.error||'no-speech'])||'Chưa nghe được. Thử lại.';
-      return '<div class="notice mic-err" data-err="'+esc(res.error||'')+'">⚠️ '+esc(msg)+'</div>'+
-        (res.audioUrl?'<p><audio controls src="'+res.audioUrl+'" style="width:100%"></audio><br><small class="muted">Giọng bạn vừa ghi · so với mẫu '+E.play(text)+' · rồi tự chấm ở mục “Tự chấm” bên dưới</small></p>':'')+
-        '<p class="muted mini"><a href="#/kiem-tra-mic">Kiểm tra micro &amp; nhận dạng giọng</a></p>';
-    }
-    const sc=SP.scoreSpeech(text,res.alts);
+  function audioBox(res,text){ return res.audioUrl?'<p class="center"><audio controls src="'+res.audioUrl+'" style="width:100%"></audio><br><small class="muted">Nghe lại giọng bạn · so với mẫu '+E.play(text)+'</small></p>':''; }
+  function scoreBlock(sc,heardLabel){
     const b=E.band(sc.score);
     let h='<div class="score-block center"><div class="ring '+b+'">'+sc.score+'<small>điểm</small></div>'+
-      '<div class="syl-row">'+sc.items.map(x=>'<span class="syl '+x.band+'">'+esc(x.w)+'<small>'+(x.rec&&x.band!=='green'?esc(x.rec):x.band==='green'?'✓':'—')+'</small></span>').join('')+'</div>'+
-      '<p class="rec-line">Máy nghe được: “'+esc(sc.heard||'…')+'”</p></div>';
+      '<div class="syl-row">'+sc.items.map(x=>'<span class="syl '+x.band+'">'+esc(x.w)+'<small>'+(x.rec&&x.band!=='green'?esc(x.rec):x.band==='green'?'✓':x.band==='yellow'?'~':'—')+'</small></span>').join('')+'</div>'+heardLabel+'</div>';
     const tips=sc.items.filter(x=>x.tip).map(x=>'<li><strong>'+esc(x.w)+'</strong>: '+esc(x.tip)+'</li>');
+    if(sc.rateTip) tips.push('<li>'+esc(sc.rateTip)+'</li>');
     if(tips.length) h+='<ul class="tips">'+tips.slice(0,4).join('')+'</ul>'; else h+='<p class="ok-msg">Rất tốt! Phát âm rõ từng từ.</p>';
-    if(sentence){
-      const into=w.ENVoice.intonation(res.frames);
-      if(into){ const exp=expectedDir(text); const ok=(exp===into.dir)||(exp==='down'&&into.dir==='flat');
-        h+='<div class="voice-panel"><h3>Ngữ điệu (phân tích trên máy)</h3>'+w.ENVoice.contourSVG(into,300,70)+
-        '<p class="muted">Cuối câu giọng bạn '+(into.dir==='up'?'đi lên ↗':into.dir==='down'?'đi xuống ↘':'gần như ngang →')+'. Câu này nên '+(exp==='up'?'lên giọng ↗ (câu hỏi Yes/No)':'xuống giọng ↘')+'. '+(ok?'<strong class="green">Đúng ngữ điệu.</strong>':'<strong class="yellow">Thử lại ngữ điệu.</strong>')+(into.range<3?' Giọng hơi đều — hãy nhấn mạnh từ chính.':'')+'</p></div>'; }
-    }
-    if(res.audioUrl) h+='<p class="center"><audio controls src="'+res.audioUrl+'" style="width:100%"></audio><br><small class="muted">Nghe lại giọng bạn · so với mẫu '+E.play(text)+'</small></p>';
+    return h;
+  }
+  function intoPanel(text,res){
+    const into=w.ENVoice.intonation(res.frames); if(!into) return '';
+    const exp=expectedDir(text); const ok=(exp===into.dir)||(exp==='down'&&into.dir==='flat');
+    return '<div class="voice-panel"><h3>Ngữ điệu (phân tích trên máy)</h3>'+w.ENVoice.contourSVG(into,300,70)+
+      '<p class="muted">Cuối câu giọng bạn '+(into.dir==='up'?'đi lên ↗':into.dir==='down'?'đi xuống ↘':'gần như ngang →')+'. Câu này nên '+(exp==='up'?'lên giọng ↗ (câu hỏi Yes/No)':'xuống giọng ↘')+'. '+(ok?'<strong class="green">Đúng ngữ điệu.</strong>':'<strong class="yellow">Thử lại ngữ điệu.</strong>')+(into.range<3?' Giọng hơi đều — hãy nhấn mạnh từ chính.':'')+'</p></div>';
+  }
+  /* Chấm khi có chữ (Chrome hoặc bộ nhận dạng offline) */
+  function textResult(text,res,sentence,src){
+    const sc=SP.scoreSpeech(text,res.alts);
+    let h=scoreBlock(sc,'<p class="rec-line">'+(src==='offline'?'Nhận dạng offline nghe được':'Máy nghe được')+': “'+esc(sc.heard||'…')+'”</p>');
+    if(sentence) h+=intoPanel(text,res);
+    h+=audioBox(res,text);
     return {html:h, score:sc.score, items:sc.items};
+  }
+  /* Chấm theo âm thanh khi không có chữ (giống app tiếng Trung) */
+  function acousticResult(text,res,sentence){
+    const ac=w.ENAcoustic&&res.pcm?w.ENAcoustic.score(text,res.pcm,res.sampleRate||48000):null;
+    if(!ac||ac.silent) return null;
+    const why=(res.error&&res.error!=='no-text'&&res.errMsg)?'<div class="notice mic-err" data-err="'+esc(res.error)+'">⚠️ '+esc(res.errMsg)+'</div>':'';
+    let h=why+'<div class="notice">🔊 Chrome không trả về chữ, nên máy <strong>chấm theo âm thanh</strong> (số âm tiết, trọng âm, tốc độ, độ rõ — '+ac.nDet+'/'+ac.nExp+' âm tiết). Điểm này là ước lượng, chưa kiểm tra được đúng từ.</div>'+
+      scoreBlock(ac,'');
+    if(sentence) h+=intoPanel(text,res);
+    h+=audioBox(res,text);
+    return {html:h, score:ac.score, items:ac.items, acoustic:true};
+  }
+  function asrOffer(){
+    if(!(w.ENAsr&&w.ENAsr.supported())) return '';
+    const st=w.ENAsr.state();
+    if(st==='loading') return '<div class="card asr-box"><p>⏬ Đang tải bộ nhận dạng offline… <span class="asr-pct"></span></p></div>';
+    return '<div class="card asr-box"><p><strong>Muốn máy nhận ra đúng chữ?</strong> Tải <em>bộ nhận dạng giọng offline</em> (Whisper, khoảng <strong>41 MB</strong>, tải một lần, nên dùng Wi-Fi). Sau đó, mỗi khi Chrome không nhận được chữ, máy sẽ tự nghe bản ghi và chấm theo từng từ — chạy ngay trên điện thoại, không cần mạng.</p><button type="button" class="btn sm teal" data-act="asr-dl">Tải bộ nhận dạng offline (41 MB)</button></div>';
+  }
+  E.speakResultHTML=function(text, res, sentence){
+    if(res.alts&&res.alts.length) return textResult(text,res,sentence,res.src);
+    if(res.spoke&&res.pcm){ const ar=acousticResult(text,res,sentence); if(ar) return ar; }
+    const msg=res.errMsg||(w.ENMicMsg&&w.ENMicMsg[res.error||'no-speech'])||'Chưa nghe được. Thử lại.';
+    return '<div class="notice mic-err" data-err="'+esc(res.error||'')+'">⚠️ '+esc(msg)+'</div>'+
+      (res.audioUrl?'<p><audio controls src="'+res.audioUrl+'" style="width:100%"></audio><br><small class="muted">Giọng bạn vừa ghi · so với mẫu '+E.play(text)+' · rồi tự chấm ở mục “Tự chấm” bên dưới</small></p>':'')+
+      '<p class="muted mini"><a href="#/kiem-tra-mic">Kiểm tra micro &amp; nhận dạng giọng</a></p>';
   };
   function bindMic(card, onScore){
-    const text=card.getAttribute('data-text');
+    const text=card.getAttribute('data-text'), sentence=/\s/.test(text.trim());
+    const box=()=>card.querySelector('.speak-res');
+    const show=(res)=>{
+      const out=E.speakResultHTML(text,res,sentence);
+      if(typeof out==='string'){ box().innerHTML=out; const sb=card.querySelector('details.self'); if(sb) sb.open=true; return null; }
+      box().innerHTML=out.html; if(onScore) onScore(out.score,out.items); return out;
+    };
+    const offline=(res)=>{
+      /* có bản ghi, Chrome không ra chữ → dùng bộ nhận dạng offline nếu đã tải */
+      const slot=document.createElement('div'); slot.className='asr-slot'; box().appendChild(slot);
+      if(!(w.ENAsr&&w.ENAsr.supported())) return;
+      if(w.ENAsr.state()==='ready'||w.ENAsr.downloaded()){
+        slot.innerHTML='<p class="muted center">🧠 Đang nhận dạng offline bản ghi của bạn…</p>';
+        w.ENAsr.transcribe(res.pcm,res.sampleRate).then(r=>{
+          if(!card.isConnected) return;
+          if(r.text&&/[a-z]/i.test(r.text)){ const r2=Object.assign({},res,{alts:[{text:r.text,conf:0.8}],src:'offline'}); show(r2); }
+          else slot.innerHTML='<p class="muted center">Bộ nhận dạng offline cũng không nghe ra chữ — giữ điểm theo âm thanh.</p>';
+        }).catch(e=>{ if(card.isConnected) slot.innerHTML='<p class="muted center">Không chạy được bộ nhận dạng offline ('+esc(String(e.message||e).slice(0,80))+').</p>'; });
+      } else { slot.innerHTML=asrOffer(); card._lastRes=res; }
+    };
     w.ENVoice.start(card,{onResult:res=>{
-      const out=E.speakResultHTML(text,res,/\s/.test(text.trim()));
-      const box=card.querySelector('.speak-res');
-      if(typeof out==='string'){ box.innerHTML=out; const sb=card.querySelector('details.self'); if(sb) sb.open=true; return; }
-      box.innerHTML=out.html;
-      if(onScore) onScore(out.score,out.items);
+      if(res.willRetry){
+        const pre=E.speakResultHTML(text,res,sentence);
+        box().innerHTML='<div class="notice">🔁 Chrome chưa trả về chữ. Máy đang <strong>thử lại lần 2</strong> ở chế độ chỉ nhận dạng (đã nhả micro) — <strong>hãy nói lại ngay</strong>.</div>'+(pre&&pre.html?'<details><summary>Điểm tạm theo âm thanh: '+pre.score+'</summary>'+pre.html+'</details>':'');
+        return; }
+      const out=show(res);
+      if(out&&out.acoustic) offline(res);
     }});
   }
+  /* tải bộ nhận dạng offline rồi chấm lại bản ghi gần nhất */
+  E.asrDownload=function(btn){
+    const card=btn.closest('.speak-card'); const slot=btn.closest('.asr-box');
+    slot.innerHTML='<p>⏬ Đang tải bộ nhận dạng offline… <strong class="asr-pct">0%</strong></p><div class="progress"><span class="asr-bar" style="width:0%"></span></div><p class="muted mini">Chỉ tải lần đầu. Đừng tắt màn hình.</p>';
+    w.ENAsr.load((l,t)=>{ const pc=t?Math.min(100,Math.round(l/t*100)):0; slot.querySelectorAll('.asr-pct').forEach(e=>e.textContent=pc+'% ('+(l/1048576).toFixed(0)+'/'+(t/1048576).toFixed(0)+' MB)'); const bar=slot.querySelector('.asr-bar'); if(bar) bar.style.width=pc+'%'; })
+      .then(()=>{ const res=card&&card._lastRes; slot.innerHTML='<p class="ok-msg">✅ Đã tải xong bộ nhận dạng offline.'+(res?' Đang chấm lại bản ghi…':'')+'</p>'; if(!res) return;
+        return w.ENAsr.transcribe(res.pcm,res.sampleRate).then(r=>{ if(r.text&&/[a-z]/i.test(r.text)){ const text=card.getAttribute('data-text'); const out=E.speakResultHTML(text,Object.assign({},res,{alts:[{text:r.text,conf:0.8}],src:'offline'}),/\s/.test(text.trim())); card.querySelector('.speak-res').innerHTML=out.html; if(E.onCardScore) E.onCardScore(card,out.score,out.items); const inRun=location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak'; if(inRun){ E.RUN.state.best=Math.max(E.RUN.state.best||0,out.score); } } else slot.innerHTML='<p class="muted">Đã tải xong, nhưng bản ghi này không nghe ra chữ. Nhấn micro nói lại.</p>'; }); })
+      .catch(e=>{ slot.innerHTML='<p class="red">Không tải được ('+esc(String(e.message||e).slice(0,100))+'). Kiểm tra mạng rồi thử lại.</p><button type="button" class="btn sm" data-act="asr-dl">Thử tải lại</button>'; });
+  };
   E.bindMic=bindMic;
 
   /* ---------- Hiển thị bộ chạy bài ---------- */
@@ -150,6 +205,7 @@
     if(act==='mic'){ const card=el.closest('.speak-card'); const inRun=location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak';
       bindMic(card,(score,items)=>{ if(inRun){ const st=E.RUN.state; st.best=Math.max(st.best||0,score); st.items=items; } if(E.onCardScore) E.onCardScore(card,score,items); }); return; }
     if(act==='mic-stop'){ w.ENVoice.stop('tap'); return; }
+    if(act==='asr-dl'){ E.asrDownload(el); return; }
     if(act==='self'){ const s=Number(el.getAttribute('data-s')); const card=el.closest('.speak-card');
       if(location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak'){ E.RUN.state.best=Math.max(E.RUN.state.best||0,s); }
       if(E.onCardScore) E.onCardScore(card,s,null);
