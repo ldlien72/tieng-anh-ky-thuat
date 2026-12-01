@@ -230,5 +230,29 @@
   E.toggleTheme=()=>{ const s=ST.load(); const dark=s.settings.theme==='dark'||(!s.settings.theme&&matchMedia('(prefers-color-scheme: dark)').matches); s.settings.theme=dark?'light':'dark'; ST.save(s); applyTheme(); };
   w.addEventListener('hashchange',E.render);
   w.addEventListener('DOMContentLoaded',()=>{ applyTheme(); const tb=document.getElementById('theme-btn'); if(tb) tb.addEventListener('click',E.toggleTheme); ST.srsResetNewCounterIfNeeded(); E.render();
-    if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); } });
+    E.setupSW(); });
+  /* Cập nhật PWA: không dùng HTTP cache cho sw.js, kiểm tra bản mới mỗi lần mở / khi quay lại tab, tự tải lại một lần khi SW mới nắm quyền */
+  E.setupSW=function(){
+    if(!('serviceWorker' in navigator)) return;
+    if(!(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')) return;
+    let reloading=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(reloading) return;
+      try{ if(sessionStorage.getItem('ta_sw_reload')===w.APP_VERSION) return; sessionStorage.setItem('ta_sw_reload',w.APP_VERSION||''); }catch(e){}
+      reloading=true; location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+      const upd=()=>reg.update().catch(()=>{});
+      upd();
+      document.addEventListener('visibilitychange',()=>{ if(!document.hidden) upd(); });
+    }).catch(()=>{});
+  };
+  E.forceUpdate=async function(btn){
+    if(btn){ btn.disabled=true; btn.textContent='Đang cập nhật…'; }
+    try{
+      if(navigator.serviceWorker){ const regs=await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.unregister())); }
+      if(window.caches){ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('takt-')&&k!=='takt-models').map(k=>caches.delete(k))); }
+    }catch(e){}
+    location.reload();
+  };
 })(window);

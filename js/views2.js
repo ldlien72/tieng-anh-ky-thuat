@@ -162,13 +162,13 @@
     const ms=ST.micSettings(); const voices=SP.listVoices(); const cv=s.settings.voice||'';
     return '<div class="hero"><h1>Tiến độ</h1><div class="stat-row"><span>🔥 Chuỗi <strong>'+(s.streak.count||0)+'</strong> ngày</span> <span>⭐ <strong>'+s.xp+'</strong> XP</span> <span>Cấp <strong>'+ST.levelOf(s.xp)+'</strong></span> <span>Xong <strong>'+done+'/'+E.DAYS()+'</strong> ngày</span> <span>Đã thuộc <strong>'+st.learned+'</strong> từ</span></div></div>'+
       '<div class="card"><h3>Kỹ năng (10 lần gần nhất)</h3>'+sk+'</div>'+
-      '<div class="card list"><a class="rowlink" href="#/on-yeu"><div class="badge">🔁</div><div class="grow"><strong>Từ cần ôn</strong></div></a><a class="rowlink" href="#/ke-hoach"><div class="badge">📅</div><div class="grow"><strong>Kế hoạch 30 ngày</strong></div></a><a class="rowlink" href="#/tu-dien"><div class="badge">📖</div><div class="grow"><strong>Từ điển giáo trình</strong></div></a><a class="rowlink" href="#/huong-dan"><div class="badge">ℹ️</div><div class="grow"><strong>Hướng dẫn & cách học</strong></div></a></div>'+
+      '<div class="card list"><a class="rowlink" href="#/on-yeu"><div class="badge">🔁</div><div class="grow"><strong>Từ cần ôn</strong></div></a><a class="rowlink" href="#/ke-hoach"><div class="badge">📅</div><div class="grow"><strong>Kế hoạch 60 ngày</strong></div></a><a class="rowlink" href="#/tu-dien"><div class="badge">📖</div><div class="grow"><strong>Từ điển giáo trình</strong></div></a><a class="rowlink" href="#/huong-dan"><div class="badge">ℹ️</div><div class="grow"><strong>Hướng dẫn & cách học</strong></div></a></div>'+
       '<div class="card"><h3>Cài đặt</h3><p>Giao diện: <button type="button" class="btn sm ghost" data-act="theme">Đổi sáng/tối</button></p><p>Tốc độ giọng máy:</p>'+E.speedSeg(s.settings.speed)+
       '<p>Giọng đọc: <select id="voicesel" data-act="noop"><option value="">Tự chọn (en-US)</option>'+voices.map(v=>'<option value="'+esc(v.name)+'"'+(cv===v.name?' selected':'')+'>'+esc(v.name+' · '+v.lang)+'</option>').join('')+'</select></p>'+
       '<p>Độ nhạy micro:</p><div class="seg">'+[['low','Thấp (nơi ồn)'],['medium','Vừa'],['high','Cao (nói nhỏ)']].map(x=>'<button type="button" data-act="mic-sens" data-v="'+x[0]+'" class="'+(ms.sensitivity===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
       '<p>Tự dừng sau khi im lặng:</p><div class="seg">'+[1200,2000,3000].map(x=>'<button type="button" data-act="mic-sil" data-v="'+x+'" class="'+(ms.silenceMs===x?'on':'')+'">'+(x/1000)+' giây</button>').join('')+'</div><p style="margin-top:8px"><a class="btn sm ghost" href="#/kiem-tra-mic">🎤 Kiểm tra micro</a></p>'+
       '<p>Thẻ mới mỗi ngày (SRS):</p><div class="seg">'+[10,15,25].map(x=>'<button type="button" data-act="srs-new" data-v="'+x+'" class="'+((s.settings.srsNewPerDay||15)===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
-      '<p style="margin-top:14px"><button type="button" class="btn sm ghost" data-act="export">Sao lưu tiến độ</button> <button type="button" class="btn sm ghost" data-act="reset">Xóa tiến độ</button></p></div>';
+      '<p style="margin-top:14px"><button type="button" class="btn sm ghost" data-act="export">Sao lưu tiến độ</button> <button type="button" class="btn sm ghost" data-act="reset">Xóa tiến độ</button></p></div>'+'<p class="ver-foot muted">Phiên bản <strong>'+(w.APP_VERSION||'v6')+'</strong> · <button type="button" class="btn sm ghost" data-act="app-update">Cập nhật / tải lại bản mới</button></p>';
   },'tien-do');
   E.route(/^\/ke-hoach$/,()=>{ const todayN=ST.planDayNumber(); return '<p class="crumbs"><a href="#/tien-do">← Tiến độ</a></p><div class="hero"><h1>Kế hoạch 60 ngày</h1><p>01/12/2026 → 29/01/2027 · 115 unit theo thứ tự sách (2–3 unit/ngày), 8 ngày ôn + kiểm tra tuần, 2 ngày tổng ôn, thi cuối ngày 60.</p></div><div class="card">'+
     w.EN_PLAN.map(p=>{ const stt=ST.dayStatus(p.n); return '<div class="day'+(p.n===todayN?' today':'')+'"><label class="chk"><input type="checkbox" data-act="mark-day" data-n="'+p.n+'"'+(stt==='done'?' checked':'')+'></label><div class="grow"><a href="#/ngay/'+p.n+'"><strong>Ngày '+p.n+'</strong></a> <span class="date muted">'+p.wday+', '+p.date_vi+'</span>'+(p.kind==='test'?' <span class="tag red">Kiểm tra</span>':p.kind==='review'?' <span class="tag yellow">Ôn</span>':'')+'<div><strong>'+esc(p.title)+'</strong></div><div class="muted">'+esc(p.detail)+'</div><div class="mini">'+(p.kind==='study'||p.kind==='foundation'?p.lessons.map(n=>'<a href="#/bai/'+n+'">Unit '+n+'</a>').join(', '):E.rng(p.lessons))+(w.EN_TEST_DAYS[p.n]?' · <a href="#/quiz/'+w.EN_TEST_DAYS[p.n]+'">Đề</a>':'')+'</div></div></div>'; }).join('')+'</div>'; },'tien-do');
@@ -180,7 +180,7 @@
   /* ---------- Kiểm tra micro ---------- */
   E.route(/^\/kiem-tra-mic$/,()=>{ const V=w.ENVoice; const ok=(b,t,f)=>'<p>'+(b?'✅ ':'❌ ')+esc(b?t:f)+'</p>';
     const mode=V.micMode();
-    return {html:'<p class="crumbs"><a href="#/tien-do">← Tiến độ</a></p><div class="hero"><h1>Kiểm tra micro</h1><p>Dùng khi chế độ nói không chấm được.</p></div>'+
+    return {html:'<p class="crumbs"><a href="#/tien-do">← Tiến độ</a></p><div class="hero"><h1>Kiểm tra micro</h1><p>Dùng khi chế độ nói không chấm được.</p><p class="muted">Phiên bản <strong>'+(w.APP_VERSION||'v6')+'</strong></p><p><button type="button" class="btn sm" data-act="app-update">Cập nhật / tải lại bản mới</button></p></div>'+
       '<div class="card"><h3>Trạng thái máy</h3>'+ok(V.isSecure(),'Đang mở qua HTTPS','Không phải HTTPS — micro sẽ bị chặn')+
       ok(!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),'Trình duyệt cho thu âm','Trình duyệt không cho thu âm')+
       ok(SP.recSupported(),'Có nhận dạng giọng (en-US)','Không có nhận dạng giọng — dùng Chrome')+
@@ -238,6 +238,7 @@
       case 'self-go': { const mk=selfMake(); E.startRun({title:'Tự luyện',items:mk(),regen:mk,more:g('data-endless')?mk:null,endless:!!g('data-endless'),back:'#/tu-luyen',kind:'tuluyen'}); break; }
       case 'theme': E.toggleTheme(); break;
       case 'mic-sens': ST.setMicSettings({sensitivity:g('data-v')}); E.render(); break;
+      case 'app-update': E.forceUpdate(el); break;
       case 'mic-mode': w.ENVoice.setMicMode(g('data-v')); E.render(); break;
       case 'mic-sil': ST.setMicSettings({silenceMs:Number(g('data-v'))}); E.render(); break;
       case 'srs-new': { const st=s(); st.settings.srsNewPerDay=Number(g('data-v')); ST.save(st); E.render(); break; }

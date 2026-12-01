@@ -49,6 +49,7 @@
     'no-text':'Bộ nhận dạng của Chrome không trả về chữ nào dù có giọng nói.',
     'language-not-supported':'Máy chưa có gói nhận dạng tiếng Anh (en-US). Vào Cài đặt → Google → Giọng nói → Ngôn ngữ, thêm English (US).',
     'no-text-switch':'Máy thu được âm thanh nhưng bộ nhận dạng không trả chữ (Android không cho dùng micro cho 2 việc cùng lúc). Ứng dụng đã chuyển sang chế độ chỉ nhận dạng — nhấn micro và nói lại.',
+    'no-audio':'Máy không thu được âm thanh nào (sóng âm phẳng). Hãy: (1) cho phép Micro trong Chrome và ứng dụng Google, (2) tắt cuộc gọi / Zalo / ghi âm đang mở, (3) đóng hẳn ứng dụng rồi mở lại, (4) kiểm tra micro không bị tắt tiếng.',
     'start-fail':'Không khởi động được micro. Đóng hẳn ứng dụng rồi mở lại.'
   };
   w.ENMicMsg=MSG;
@@ -229,6 +230,12 @@
     const pcm=sess.pcm&&sess.pcm.length?joinPcm(sess.pcm):null;
     releaseAudio(sess);
     sess.active=false; sess.ended=true;
+    function silentAudio(pcm, frames){
+      if(pcm&&pcm.length){ let mx=0; for(let i=0;i<pcm.length;i++){ const a=pcm[i]<0?-pcm[i]:pcm[i]; if(a>mx) mx=a; } return mx<0.008; }
+      if(frames&&frames.length){ return Math.max.apply(null,frames.map(f=>f.rms||0))<0.008; }
+      return false;
+    }
+    const quiet=silentAudio(pcm,sess.frames);
     const alts=[]; const main=textOf(sess);
     if(main){ const fins=[].concat(...sess.recs.map(x=>x.finals)); alts.push({text:main,conf:fins.length?avg(fins.map(a=>a[0].conf||0.8)):0.6});
       if(fins.length===1) fins[0].slice(1).forEach(a=>alts.push({text:a.text,conf:a.conf||0.6})); }
@@ -240,12 +247,14 @@
       else if(sess.recErr==='audio-capture') err='audio-capture';
       else if(sess.recErr==='start-fail'&&!sess.recStarted) err='start-fail';
       else if(sess.gumErr&&!sess.recStarted) err=sess.gumErr;
+      else if(quiet) err='no-audio';
       else if(!sess.speechAt||reason==='timeout-pre') err='no-speech';
       else err='no-text';
     }
     /* ghi nhớ chế độ nào cho ra chữ trên máy này */
     if(micMode()==='auto'){ if(alts.length) setPref(sess.mode==='rec-only'?'rec-only':(pref()||'')); }
-    const res={reason, alts, frames:sess.frames, audioUrl:url, pcm, sampleRate:sess.sr||48000, recErr:sess.recErr, recUsed:sess.recs.length>0, spoke:!!sess.speechAt, error:err, errMsg:err?MSG[err]:null, mode:sess.mode, langs:sess.recs.map(x=>x.lang), retried:!!sess.opts.retryMsg};
+    if(quiet&&!alts.length) err='no-audio';
+    const res={reason, alts, frames:sess.frames, audioUrl:url, pcm, sampleRate:sess.sr||48000, recErr:sess.recErr, recUsed:sess.recs.length>0, spoke:!!sess.speechAt&&!quiet, error:err, errMsg:err?MSG[err]:null, mode:sess.mode, langs:sess.recs.map(x=>x.lang), retried:!!sess.opts.retryMsg, silent:quiet};
     setState(sess.card,'ready',err?'Nhấn micro để thử lại':'Nhấn micro để nói lại');
     if(S===sess) S=null;
     /* Nghe thấy giọng mà không ra chữ ở chế độ ghi âm + nhận dạng → thử ngay lần 2 bằng "chỉ nhận dạng" (micro đã nhả hoàn toàn) */
