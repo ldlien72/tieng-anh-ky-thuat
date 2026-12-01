@@ -37,10 +37,12 @@
     if(mx>0){ const g=0.7/mx; for(let i=0;i<out.length;i++) out[i]*=g; }
     return out;
   }
-  async function transcribe(pcm, sr){
+  async function transcribe(pcm, sr, opts){
+    opts=opts||{};
     if(state!=='ready') await load();
     const audio=to16k(pcm,sr); const id=++seq;
-    return new Promise((res,rej)=>{ pend[id]={res,rej}; worker.postMessage({type:'run',id,audio},[audio.buffer]); setTimeout(()=>{ if(pend[id]){ delete pend[id]; rej(new Error('timeout')); } },60000); });
+    const prompt=String(opts.prompt||'').replace(/[^ -~]/g,' ').trim().slice(0,80);
+    return new Promise((res,rej)=>{ pend[id]={res,rej}; worker.postMessage({type:'run',id,audio,prompt},[audio.buffer]); setTimeout(()=>{ if(pend[id]){ delete pend[id]; rej(new Error('timeout')); } },60000); });
   }
   w.ENAsr={supported, load, transcribe, state:()=>state, downloaded:flag, lastError:''};
 })(window);

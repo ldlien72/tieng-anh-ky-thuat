@@ -1,12 +1,12 @@
 /* Service worker — mạng trước cho HTML/JS/CSS để luôn nhận bản mới; cache trước chỉ cho ảnh và mô hình */
-const APP_VERSION='v6';
-const CACHE='takt-v6';
+const APP_VERSION='v7';
+const CACHE='takt-v7';
 const MODEL_CACHE='takt-models';
 const ASSETS=['./','./index.html','./manifest.json',
-  './css/app.css?v=6',
-  './js/lessons.js?v=6','./js/data.js?v=6','./js/store.js?v=6','./js/speech.js?v=6','./js/voice.js?v=6',
-  './js/acoustic.js?v=6','./js/asr.js?v=6','./js/asr-worker.js?v=6','./js/core.js?v=6','./js/app.js?v=6',
-  './js/views1.js?v=6','./js/views2.js?v=6',
+  './css/app.css?v=7',
+  './js/lessons.js?v=7','./js/data.js?v=7','./js/store.js?v=7','./js/speech.js?v=7','./js/voice.js?v=7',
+  './js/acoustic.js?v=7','./js/asr.js?v=7','./js/asr-worker.js?v=7','./js/core.js?v=7','./js/app.js?v=7',
+  './js/views1.js?v=7','./js/views2.js?v=7',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-192-maskable.png','./icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png','./icons/favicon-32.png'];
 
@@ -78,7 +78,7 @@ self.addEventListener('fetch',ev=>{
       }catch(e){
         const cached=await caches.match(req)||await caches.match(req,{ignoreSearch:true});
         if(cached) return cached;
-        if(req.mode==='navigate'){ const f=await caches.match('./index.html')||await caches.match('./index.html?v=6'); if(f) return f; }
+        if(req.mode==='navigate'){ const f=await caches.match('./index.html')||await caches.match('./index.html?v=7'); if(f) return f; }
         throw e;
       }
     })());

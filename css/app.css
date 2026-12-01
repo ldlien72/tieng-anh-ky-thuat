@@ -359,3 +359,6 @@ select{max-width:100%;min-height:40px;border-radius:10px;border:1px solid var(--
 
 .ver-foot{text-align:center;margin:16px 8px 8px;font-size:.85rem}
 .ver-foot .btn{margin-left:8px}
+
+.rec-box .btn{min-height:40px}
+.rec-audio{max-width:100%}

@@ -23,7 +23,49 @@
       '</div>';
   };
   function expectedDir(t){ t=t.trim(); if(!/\?$/.test(t)) return 'down'; return /^(what|where|who|whose|which|why|how|when)\b/i.test(t)?'down':'up'; }
-  function audioBox(res,text){ return res.audioUrl?'<p class="center"><audio controls src="'+res.audioUrl+'" style="width:100%"></audio><br><small class="muted">Nghe lại giọng bạn · so với mẫu '+E.play(text)+'</small></p>':''; }
+  function audioBox(res,text){
+    const has=!!((res.pcm&&res.pcm.length)||res.audioUrl);
+    if(!has) return '<p class="muted center rec-missing">Chưa có bản ghi để nghe lại. Hãy nhấn micro và nói lại.</p>';
+    return '<div class="rec-box center">'+
+      '<p class="flex" style="justify-content:center;gap:8px;flex-wrap:wrap">'+
+        '<button type="button" class="btn sm" data-act="play-rec" aria-label="Nghe lại giọng bạn">▶ Nghe lại giọng bạn</button>'+
+        E.play(text).replace('>▶','>▶ Mẫu')+
+      '</p>'+
+      (res.audioUrl?'<audio class="rec-audio" preload="auto" playsinline webkit-playsinline src="'+res.audioUrl+'" style="width:100%;margin-top:6px"></audio>':'')+
+      '<p class="muted mini rec-play-msg" hidden></p></div>';
+  }
+  E.attachRec=function(card,res){
+    if(!card||!res) return;
+    const rec={pcm:res.pcm||null, sampleRate:res.sampleRate||48000, audioUrl:res.audioUrl||null};
+    card._rec=rec;
+    const a=card.querySelector('audio.rec-audio');
+    if(a&&rec.audioUrl){ a.src=rec.audioUrl; try{ a.load(); }catch(e){} }
+  };
+  E.playRec=async function(btn){
+    const card=btn&&btn.closest('.speak-card'); const rec=card&&card._rec;
+    const msg=card&&card.querySelector('.rec-play-msg');
+    const say=(t,ok)=>{ if(msg){ msg.hidden=false; msg.textContent=t; msg.className='mini rec-play-msg '+(ok?'ok-msg':'muted'); } };
+    if(!rec||!(rec.pcm&&rec.pcm.length)&&!rec.audioUrl){ say('Không có bản ghi để nghe lại. Hãy nhấn micro và nói lại.',false); return; }
+    btn.disabled=true; const old=btn.textContent; btn.textContent='● Đang phát…';
+    try{
+      /* Mở AudioContext trong cử chỉ chạm — Android mới cho phép loa */
+      try{ const AC=w.AudioContext||w.webkitAudioContext; if(AC){ const c=w.ENVoice.playPcm&&w.ENVoice.playPcm._ctx||(w._recCtx=w._recCtx||new AC()); if(c.state==='suspended') await c.resume(); } }catch(e){}
+      const a=card.querySelector('audio.rec-audio')||(rec.audioUrl?new Audio(rec.audioUrl):null);
+      if(a&&rec.audioUrl){
+        a.setAttribute('playsinline',''); a.playsInline=true; a.muted=false; a.volume=1;
+        try{ a.currentTime=0; }catch(e){}
+        const pr=a.play(); if(pr&&pr.then) await pr;
+        say('Đang nghe bản ghi của bạn.',true);
+      }else if(rec.pcm&&rec.pcm.length&&w.ENVoice.playPcm){
+        await w.ENVoice.playPcm(rec.pcm,rec.sampleRate||48000);
+        say('Đang nghe bản ghi của bạn.',true);
+      }else throw new Error('no-rec');
+    }catch(e){
+      try{ if(rec.pcm&&rec.pcm.length&&w.ENVoice.playPcm){ await w.ENVoice.playPcm(rec.pcm,rec.sampleRate||48000); say('Đang nghe bản ghi của bạn.',true); } else throw e; }
+      catch(e2){ say('Không phát được bản ghi. Thử lại, hoặc dùng loa ngoài (không dùng tai nghe cuộc gọi).',false); }
+    }
+    setTimeout(()=>{ btn.disabled=false; btn.textContent=old; }, 800);
+  };
   function scoreBlock(sc,heardLabel){
     const b=E.band(sc.score);
     let h='<div class="score-block center"><div class="ring '+b+'">'+sc.score+'<small>điểm</small></div>'+
@@ -42,6 +84,19 @@
   /* Chấm khi có chữ (Chrome hoặc bộ nhận dạng offline) */
   function textResult(text,res,sentence,src){
     const sc=SP.scoreSpeech(text,res.alts);
+    if(res.pcm&&w.ENAcoustic){
+      try{
+        const ac=w.ENAcoustic.score(text,res.pcm,res.sampleRate||48000);
+        if(ac&&!ac.silent&&sc.score<55&&ac.score>=50){
+          const mix=Math.round(0.4*sc.score+0.6*ac.score);
+          if(mix>sc.score){
+            sc.score=Math.min(78,mix);
+            sc.rateTip=(sc.rateTip?sc.rateTip+' ':'')+'Bộ nhận dạng viết "'+(sc.heard||'')+'" (có thể viết nhầm), nhưng số âm tiết/trọng âm khá khớp ('+ac.nDet+'/'+ac.nExp+'). Điểm được điều chỉnh theo âm thanh.';
+            sc.items.forEach(it=>{ if(it.band==='red'&&ac.score>=60){ it.band='yellow'; } });
+          }
+        }
+      }catch(e){}
+    }
     let h=scoreBlock(sc,'<p class="rec-line">'+(src==='offline'?'Nhận dạng offline nghe được':'Máy nghe được')+': “'+esc(sc.heard||'…')+'”</p>');
     if(sentence) h+=intoPanel(text,res);
     h+=audioBox(res,text);
@@ -77,8 +132,8 @@
     const box=()=>card.querySelector('.speak-res');
     const show=(res)=>{
       const out=E.speakResultHTML(text,res,sentence);
-      if(typeof out==='string'){ box().innerHTML=out; const sb=card.querySelector('details.self'); if(sb) sb.open=true; return null; }
-      box().innerHTML=out.html; if(onScore) onScore(out.score,out.items); return out;
+      if(typeof out==='string'){ box().innerHTML=out; E.attachRec(card,res); const sb=card.querySelector('details.self'); if(sb) sb.open=true; return null; }
+      box().innerHTML=out.html; E.attachRec(card,res); if(onScore) onScore(out.score,out.items); return out;
     };
     const offline=(res)=>{
       /* có bản ghi, Chrome không ra chữ → dùng bộ nhận dạng offline nếu đã tải */
@@ -86,7 +141,7 @@
       if(!(w.ENAsr&&w.ENAsr.supported())) return;
       if(w.ENAsr.state()==='ready'||w.ENAsr.downloaded()){
         slot.innerHTML='<p class="muted center">🧠 Đang nhận dạng offline bản ghi của bạn…</p>';
-        w.ENAsr.transcribe(res.pcm,res.sampleRate).then(r=>{
+        w.ENAsr.transcribe(res.pcm,res.sampleRate,{prompt:text}).then(r=>{
           if(!card.isConnected) return;
           if(r.text&&/[a-z]/i.test(r.text)){ const r2=Object.assign({},res,{alts:[{text:r.text,conf:0.8}],src:'offline'}); show(r2); }
           else slot.innerHTML='<p class="muted center">Bộ nhận dạng offline cũng không nghe ra chữ — giữ điểm theo âm thanh.</p>';
@@ -108,7 +163,7 @@
     slot.innerHTML='<p>⏬ Đang tải bộ nhận dạng offline… <strong class="asr-pct">0%</strong></p><div class="progress"><span class="asr-bar" style="width:0%"></span></div><p class="muted mini">Chỉ tải lần đầu. Đừng tắt màn hình.</p>';
     w.ENAsr.load((l,t)=>{ const pc=t?Math.min(100,Math.round(l/t*100)):0; slot.querySelectorAll('.asr-pct').forEach(e=>e.textContent=pc+'% ('+(l/1048576).toFixed(0)+'/'+(t/1048576).toFixed(0)+' MB)'); const bar=slot.querySelector('.asr-bar'); if(bar) bar.style.width=pc+'%'; })
       .then(()=>{ const res=card&&card._lastRes; slot.innerHTML='<p class="ok-msg">✅ Đã tải xong bộ nhận dạng offline.'+(res?' Đang chấm lại bản ghi…':'')+'</p>'; if(!res) return;
-        return w.ENAsr.transcribe(res.pcm,res.sampleRate).then(r=>{ if(r.text&&/[a-z]/i.test(r.text)){ const text=card.getAttribute('data-text'); const out=E.speakResultHTML(text,Object.assign({},res,{alts:[{text:r.text,conf:0.8}],src:'offline'}),/\s/.test(text.trim())); card.querySelector('.speak-res').innerHTML=out.html; if(E.onCardScore) E.onCardScore(card,out.score,out.items); const inRun=location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak'; if(inRun){ E.RUN.state.best=Math.max(E.RUN.state.best||0,out.score); } } else slot.innerHTML='<p class="muted">Đã tải xong, nhưng bản ghi này không nghe ra chữ. Nhấn micro nói lại.</p>'; }); })
+        const text=card.getAttribute('data-text'); return w.ENAsr.transcribe(res.pcm,res.sampleRate,{prompt:text}).then(r=>{ if(r.text&&/[a-z]/i.test(r.text)){ const out=E.speakResultHTML(text,Object.assign({},res,{alts:[{text:r.text,conf:0.8}],src:'offline'}),/\s/.test(text.trim())); card.querySelector('.speak-res').innerHTML=out.html; E.attachRec(card,res); if(E.onCardScore) E.onCardScore(card,out.score,out.items); const inRun=location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak'; if(inRun){ E.RUN.state.best=Math.max(E.RUN.state.best||0,out.score); } } else slot.innerHTML='<p class="muted">Đã tải xong, nhưng bản ghi này không nghe ra chữ. Nhấn micro nói lại.</p>'; }); })
       .catch(e=>{ slot.innerHTML='<p class="red">Không tải được ('+esc(String(e.message||e).slice(0,100))+'). Kiểm tra mạng rồi thử lại.</p><button type="button" class="btn sm" data-act="asr-dl">Thử tải lại</button>'; });
   };
   E.bindMic=bindMic;
@@ -205,6 +260,7 @@
     if(act==='mic'){ const card=el.closest('.speak-card'); const inRun=location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak';
       bindMic(card,(score,items)=>{ if(inRun){ const st=E.RUN.state; st.best=Math.max(st.best||0,score); st.items=items; } if(E.onCardScore) E.onCardScore(card,score,items); }); return; }
     if(act==='mic-stop'){ w.ENVoice.stop('tap'); return; }
+    if(act==='play-rec'){ ev.preventDefault(); E.playRec(el); return; }
     if(act==='asr-dl'){ E.asrDownload(el); return; }
     if(act==='self'){ const s=Number(el.getAttribute('data-s')); const card=el.closest('.speak-card');
       if(location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak'){ E.RUN.state.best=Math.max(E.RUN.state.best||0,s); }

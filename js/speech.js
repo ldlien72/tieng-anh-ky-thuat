@@ -48,8 +48,57 @@
     for(let i=1;i<=m;i++){ cur[0]=i; for(let j=1;j<=n;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); } [prev,cur]=[cur,prev]; }
     return prev[n];
   }
-  function sim(a,b){ if(a===b) return 1; const A=a.replace(/'/g,''),B=b.replace(/'/g,''); if(A===B) return 1; const L=Math.max(A.length,B.length)||1; return Math.max(0,1-lev(A,B)/L); }
-  function tipFor(t,r){
+  function letterSim(a,b){ if(a===b) return 1; const A=a.replace(/'/g,''),B=b.replace(/'/g,''); if(A===B) return 1; const L=Math.max(A.length,B.length)||1; return Math.max(0,1-lev(A,B)/L); }
+  /* metaphone rút gọn + nhóm phụ âm dễ nhầm (n/m, p/b, t/d, k/g, f/th, s/sh) */
+  function meta(w){
+    w=String(w||'').toLowerCase().replace(/[^a-z]/g,''); if(!w) return '';
+    w=w.replace(/^kn|^gn|^pn/,'n').replace(/^wr/,'r').replace(/^x/,'s').replace(/^wh/,'w').replace('ph','f').replace('q','k');
+    w=w.replace(/tion/g,'shn').replace(/sion/g,'shn').replace(/tch/g,'ch').replace(/dge/g,'j');
+    let o='', prev='';
+    const map={a:'',e:'',i:'',o:'',u:'',y:'',b:'P',p:'P',c:'K',k:'K',q:'K',g:'K',d:'T',t:'T',f:'F',v:'F',s:'S',z:'S',m:'N',n:'N',l:'L',r:'R',w:'W',h:'',x:'KS',j:'J'};
+    for(let i=0;i<w.length;i++){
+      const c=w[i]; let g;
+      if(c==='s'&&w[i+1]==='h'){ g='S'; i++; }
+      else if(c==='c'&&w[i+1]==='h'){ g='C'; i++; }
+      else if(c==='t'&&w[i+1]==='h'){ g='F'; i++; }
+      else if(c==='g'&&w[i+1]==='h'){ g=''; i++; }
+      else if(c==='c'&&(w[i+1]==='i'||w[i+1]==='e'||w[i+1]==='y')) g='S';
+      else g=map[c]!==undefined?map[c]:c.toUpperCase();
+      if(g&&g!==prev) o+=g; if(g) prev=g;
+    }
+    return o||w.toUpperCase();
+  }
+  function ipaKey(w){
+    const lx=lookup(w); let ipa=(lx&&lx.ipa)?lx.ipa: '';
+    ipa=String(ipa).replace(/[\/\[\]ˈˌ.\s]/g,'').toLowerCase();
+    return ipa.replace(/[ːˑ]/g,'');
+  }
+  function ipaSim(a,b){
+    const A=ipaKey(a), B=ipaKey(b); if(!A||!B) return 0;
+    if(A===B) return 1;
+    const close={'n':'m','m':'n','p':'b','b':'p','t':'d','d':'t','k':'g','g':'k','s':'z','z':'s','f':'θ','θ':'f','v':'ð','ð':'v','ɪ':'i','i':'ɪ','iː':'i','ʊ':'u','u':'ʊ','ɛ':'e','e':'ɛ','æ':'a','ə':'ʌ','ʌ':'ə','ɑ':'ɔ','ɔ':'ɑ','r':'ɹ','ɹ':'r','ɾ':'r'};
+    const L=Math.max(A.length,B.length)||1;
+    /* căn chỉnh nhẹ: lev trên IPA, coi cặp gần là 0.5 lỗi */
+    const m=A.length,n=B.length; const D=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+    for(let i=0;i<=m;i++) D[i][0]=i; for(let j=0;j<=n;j++) D[0][j]=j;
+    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+      const ca=A[i-1], cb=B[j-1];
+      const cost=ca===cb?0: (close[ca]===cb?0.35:1);
+      D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+cost);
+    }
+    return Math.max(0,1-D[m][n]/L);
+  }
+  function phoneSim(a,b){
+    const A=String(a||'').toLowerCase().replace(/'/g,''), B=String(b||'').toLowerCase().replace(/'/g,'');
+    if(!A||!B) return 0; if(A===B) return 1;
+    const let_=letterSim(A,B);
+    const mA=meta(A), mB=meta(B);
+    const msim=(!mA||!mB)?0: mA===mB?0.84: Math.max(0,1-lev(mA,mB)/Math.max(mA.length,mB.length))*0.8;
+    const ip=ipaSim(A,B);
+    return Math.max(let_, msim, ip);
+  }
+  function sim(a,b){ return phoneSim(a,b); }
+  function tipFor(t,r,s){
     if(!r) return 'Máy chưa nghe thấy từ này — đọc rõ và đủ âm hơn.';
     if(t.endsWith('s') && r===t.slice(0,-1)) return 'Thiếu âm -s cuối /s/ /z/.';
     if(t.endsWith('ed') && (r===t.slice(0,-2)||r===t.slice(0,-1))) return 'Thiếu đuôi -ed /t/ /d/ /ɪd/.';
@@ -57,7 +106,8 @@
     if(r.length<t.length && t.startsWith(r)) return 'Thiếu âm cuối — giữ phụ âm cuối rõ hơn.';
     if(/^v/.test(t) && /^[bw]/.test(r)) return '/v/: răng trên chạm môi dưới.';
     if(/^r/.test(t) && /^l/.test(r) || /^l/.test(t) && /^r/.test(r)) return 'Phân biệt /r/ (cong lưỡi) và /l/ (chạm lợi).';
-    return 'Gần đúng — máy nghe thành "'+r+'". Nghe mẫu rồi thử lại.';
+    if(s>=0.52) return 'Máy nghe thành "'+r+'" — khá giống (có thể bộ nhận dạng viết nhầm). Nghe lại giọng bạn và so với mẫu.';
+    return 'Máy nghe thành "'+r+'". Nghe mẫu rồi thử lại.';
   }
   /* Căn chỉnh từ (DP) giữa câu mẫu và câu nhận dạng */
   function align(target, heard){
@@ -85,7 +135,7 @@
     let best=null;
     alts.forEach(a=>{
       const al=align(target,a.text);
-      const items=al.map(x=>{ const s=x.r?sim(x.t,x.r):0; const band=s>=0.99?'green':s>=0.6?'yellow':'red'; return {w:x.t,rec:x.r,band,score:band==='green'?100:band==='yellow'?Math.round(35+s*35):Math.round(s*35),tip:band==='green'?'':tipFor(x.t,x.r)}; });
+      const items=al.map(x=>{ const s=x.r?sim(x.t,x.r):0; const ls=x.r?letterSim(x.t,x.r):0; const band=(ls>=0.9||s>=0.96)?'green':s>=0.52?'yellow':'red'; return {w:x.t,rec:x.r,band,score:band==='green'?100:band==='yellow'?Math.round(50+s*40):Math.round(s*45),tip:band==='green'?'':tipFor(x.t,x.r,s)}; });
       const avg=items.length?items.reduce((p,c)=>p+c.score,0)/items.length:0;
       let sc=Math.round(avg*(0.92+0.08*Math.min(1,(a.conf||0.8))));
       if(items.length&&items.every(i=>i.band==='green')) sc=Math.max(sc,95);
@@ -135,5 +185,5 @@
   }
   function allLex(){ if(!LEX) buildLex(); return LEX; }
 
-  w.ENSpeech={esc,speak,stopSpeak,listVoices,pickVoice,getSpeed,norm,words,sim,align,scoreSpeech,textSim,recSupported,createRec,lookup,allLex,numWord};
+  w.ENSpeech={esc,speak,stopSpeak,listVoices,pickVoice,getSpeed,norm,words,sim,letterSim,phoneSim,align,scoreSpeech,textSim,recSupported,createRec,lookup,allLex,numWord};
 })(window);

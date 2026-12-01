@@ -17,7 +17,9 @@ self.onmessage = async e => {
     if(m.type === 'load'){ await load(); self.postMessage({type:'ready'}); }
     else if(m.type === 'run'){
       const a = await load(); const t0 = performance.now();
-      const out = await a(m.audio, { chunk_length_s: 30 });
+      const opts={ chunk_length_s: 30, language:'english', task:'transcribe' };
+      if(m.prompt){ opts.initial_prompt=m.prompt; opts.prompt=m.prompt; }
+      const out = await a(m.audio, opts);
       self.postMessage({type:'result', id:m.id, text:(out && out.text || '').trim(), ms:Math.round(performance.now()-t0)});
     }
   }catch(err){ loading = null; self.postMessage({type:'error', id:m.id, msg:String(err && err.message || err)}); }

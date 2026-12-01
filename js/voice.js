@@ -131,9 +131,12 @@
       const code=ev.error||'error';
       if(code==='no-speech'||code==='aborted') return;
       sess.recErr=code;
-      if(code==='audio-capture'&&sess.stream){
-        sess.audioCaptureFix=true; releaseAudio(sess);
-        live(sess.card,'Đang chuyển sang chế độ chỉ nhận dạng…');
+      if(code==='audio-capture'){
+        sess.audioCaptureFix=true;
+        /* Giữ luồng PCM để nghe lại / Whisper; chỉ tắt MediaRecorder (dễ xung đột hơn) */
+        try{ if(sess.mr&&sess.mr.state!=='inactive') sess.mr.stop(); }catch(e){}
+        sess.mr=null;
+        live(sess.card,'Đang giữ bản ghi và nhận dạng lại…');
       }
       if(code==='not-allowed'||code==='service-not-allowed'||code==='language-not-supported'){ sess.fatal=code; setTimeout(()=>stop('error'),0); }
       if(code==='network'){ sess.netErrs=(sess.netErrs||0)+1; setState(sess.card,sess.speechAt?'listening':'waiting',MSG.network); }
@@ -165,7 +168,8 @@
     setState(card,'waiting','Đang mở micro…');
     const mode=opts.forceMode||effMode();
     sess.mode=mode;
-    const useGum=mediaOK && !(recOK && mode==='rec-only');
+    /* Luôn thu PCM (kể cả chế độ chỉ nhận dạng) để nghe lại và chạy Whisper */
+    const useGum=mediaOK;
     if(useGum){
       try{
         /* TẮT xử lý gọi thoại (echo/noise/AGC): trên Android các xử lý này chuyển micro sang chế độ cuộc gọi,
@@ -216,6 +220,44 @@
     if(sess.opts.onResult) sess.opts.onResult({error:code, errMsg:MSG[code]||MSG['start-fail'], alts:[], frames:[], recUsed:false, spoke:false});
   }
   function joinPcm(parts){ let n=0; parts.forEach(p=>n+=p.length); const o=new Float32Array(n); let k=0; parts.forEach(p=>{ o.set(p,k); k+=p.length; }); return o; }
+  /* Cắt im lặng đầu/cuối, giữ 0.25 s đệm */
+  function trimPcm(pcm,sr){
+    if(!pcm||!pcm.length) return pcm;
+    const hop=Math.max(1,Math.round(sr*0.01));
+    const thr=0.008; let a=0,b=pcm.length;
+    for(let i=0;i+hop<=pcm.length;i+=hop){ let e=0; for(let k=0;k<hop;k++) e+=pcm[i+k]*pcm[i+k]; if(e/hop>thr*thr){ a=i; break; } }
+    for(let i=pcm.length-hop;i>=0;i-=hop){ let e=0; for(let k=0;k<hop;k++) e+=pcm[i+k]*pcm[i+k]; if(e/hop>thr*thr){ b=i+hop; break; } }
+    const pad=Math.round(sr*0.25);
+    a=Math.max(0,a-pad); b=Math.min(pcm.length,b+pad);
+    return (a===0&&b===pcm.length)?pcm:pcm.subarray(a,b);
+  }
+  function pcmToWavBlob(pcm,sr){
+    sr=sr||48000; pcm=pcm||new Float32Array(0);
+    const n=pcm.length, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+    const tag=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
+    tag(0,'RIFF'); v.setUint32(4,36+n*2,true); tag(8,'WAVEfmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+    tag(36,'data'); v.setUint32(40,n*2,true);
+    let mx=1e-6; for(let i=0;i<n;i++){ const a=pcm[i]<0?-pcm[i]:pcm[i]; if(a>mx) mx=a; }
+    const g=mx>0.9?0.9/mx: (mx<0.15&&mx>0?Math.min(4,0.6/mx):1);
+    for(let i=0,o=44;i<n;i++,o+=2){ let x=pcm[i]*g; if(x>1)x=1; else if(x<-1)x=-1; v.setInt16(o, x<0?x*0x8000:x*0x7FFF, true); }
+    return new Blob([buf],{type:'audio/wav'});
+  }
+  function recUrl(pcm,sr,fallback){
+    if(pcm&&pcm.length>sr*0.08){ try{ const clip=trimPcm(pcm,sr); return {url:URL.createObjectURL(pcmToWavBlob(clip,sr)), pcm:clip, wav:true}; }catch(e){} }
+    return {url:fallback||null, pcm:pcm||null, wav:false};
+  }
+  async function playPcm(pcm,sr){
+    const AC=w.AudioContext||w.webkitAudioContext; if(!AC||!pcm||!pcm.length) throw new Error('no-pcm');
+    const ctx=playPcm._ctx||(playPcm._ctx=new AC());
+    if(ctx.state==='suspended') await ctx.resume();
+    let buf;
+    try{ buf=ctx.createBuffer(1,pcm.length,sr||ctx.sampleRate); buf.copyToChannel(pcm,0,0); }
+    catch(e){ buf=ctx.createBuffer(1,pcm.length,ctx.sampleRate); const d=buf.getChannelData(0); const r=(sr||ctx.sampleRate)/ctx.sampleRate; for(let i=0;i<d.length;i++){ const x=i*r,k=Math.floor(x),f=x-k; d[i]=(pcm[k]||0)*(1-f)+(pcm[k+1]||0)*f; } }
+    const src=ctx.createBufferSource(); src.buffer=buf; const g=ctx.createGain(); g.gain.value=1.15; src.connect(g); g.connect(ctx.destination); src.start();
+    return buf.duration;
+  }
   async function stop(reason){
     const sess=S; if(!sess||!sess.active||sess.stopping) return;
     sess.stopping=true; cancelAnimationFrame(sess.raf);
@@ -224,10 +266,12 @@
     if(cur&&!cur.ended){ try{ cur.r.stop(); }catch(e){}
       await new Promise(res=>{ const t0=performance.now(); const t=setInterval(()=>{ if(cur.ended||performance.now()-t0>2500){ clearInterval(t); res(); } },50); });
       if(!cur.ended){ try{ cur.r.abort(); }catch(e){} } }
-    let url=null;
+    let mrUrl=null;
     if(sess.mr && sess.mr.state!=='inactive'){ await new Promise(r=>{ sess.mr.onstop=r; try{ sess.mr.stop(); }catch(e){ r(); } setTimeout(r,1200); }); }
-    if(sess.chunks.length){ try{ url=URL.createObjectURL(new Blob(sess.chunks,{type:(sess.mr&&sess.mr.mimeType)||sess.chunks[0].type||'audio/webm'})); }catch(e){} }
-    const pcm=sess.pcm&&sess.pcm.length?joinPcm(sess.pcm):null;
+    if(sess.chunks.length){ try{ mrUrl=URL.createObjectURL(new Blob(sess.chunks,{type:(sess.mr&&sess.mr.mimeType)||sess.chunks[0].type||'audio/webm'})); }catch(e){} }
+    const raw=sess.pcm&&sess.pcm.length?joinPcm(sess.pcm):null;
+    const pack=recUrl(raw,sess.sr||48000,mrUrl);
+    const pcm=pack.pcm, url=pack.url;
     releaseAudio(sess);
     sess.active=false; sess.ended=true;
     function silentAudio(pcm, frames){
@@ -291,5 +335,5 @@
     const pts=c.map((y,i)=>((i/(n-1))*width).toFixed(1)+','+(height-((y-mn)/(mx-mn))*height).toFixed(1)).join(' ');
     return '<svg class="pitch-svg" viewBox="0 0 '+width+' '+height+'" width="100%" height="'+height+'" role="img" aria-label="Đường cao độ giọng"><polyline fill="none" stroke="var(--violet)" stroke-width="3" stroke-linejoin="round" points="'+pts+'"/></svg>';
   }
-  w.ENVoice={start, stop, isActive:()=>!!(S&&S.active), intonation, contourSVG, micMode, setMicMode, effMode, pref, isSecure, collapse, MSG, pitch};
+  w.ENVoice={start, stop, isActive:()=>!!(S&&S.active), intonation, contourSVG, micMode, setMicMode, effMode, pref, isSecure, collapse, MSG, pitch, pcmToWavBlob, trimPcm, recUrl, playPcm};
 })(window);
