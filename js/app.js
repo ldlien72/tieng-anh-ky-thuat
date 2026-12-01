@@ -24,10 +24,12 @@
   };
   function expectedDir(t){ t=t.trim(); if(!/\?$/.test(t)) return 'down'; return /^(what|where|who|whose|which|why|how|when)\b/i.test(t)?'down':'up'; }
   E.speakResultHTML=function(text, res, sentence){
-    if(!res.recUsed && !(res.alts&&res.alts.length)){
-      return '<div class="notice">Trình duyệt này không có nhận dạng giọng (cần Chrome/Edge qua HTTPS). '+(res.audioUrl?'Nghe lại giọng bạn rồi tự chấm bên dưới.':'Hãy tự chấm bên dưới.')+'</div>'+(res.audioUrl?'<audio controls src="'+res.audioUrl+'" style="width:100%"></audio>':'');
+    if(!(res.alts&&res.alts.length)){
+      const msg=res.errMsg||(w.ENMicMsg&&w.ENMicMsg[res.error||'no-speech'])||'Chưa nghe được. Thử lại.';
+      return '<div class="notice mic-err" data-err="'+esc(res.error||'')+'">⚠️ '+esc(msg)+'</div>'+
+        (res.audioUrl?'<p><audio controls src="'+res.audioUrl+'" style="width:100%"></audio><br><small class="muted">Giọng bạn vừa ghi · so với mẫu '+E.play(text)+' · rồi tự chấm ở mục “Tự chấm” bên dưới</small></p>':'')+
+        '<p class="muted mini"><a href="#/kiem-tra-mic">Kiểm tra micro &amp; nhận dạng giọng</a></p>';
     }
-    if(!res.spoke && !(res.alts&&res.alts.length)) return '<p class="rec-line">Chưa nghe thấy giọng. Nói to hơn hoặc lại gần micro.</p>';
     const sc=SP.scoreSpeech(text,res.alts);
     const b=E.band(sc.score);
     let h='<div class="score-block center"><div class="ring '+b+'">'+sc.score+'<small>điểm</small></div>'+
@@ -49,7 +51,7 @@
     w.ENVoice.start(card,{onResult:res=>{
       const out=E.speakResultHTML(text,res,/\s/.test(text.trim()));
       const box=card.querySelector('.speak-res');
-      if(typeof out==='string'){ box.innerHTML=out; return; }
+      if(typeof out==='string'){ box.innerHTML=out; const sb=card.querySelector('details.self'); if(sb) sb.open=true; return; }
       box.innerHTML=out.html;
       if(onScore) onScore(out.score,out.items);
     }});
