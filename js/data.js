@@ -1,42 +1,27 @@
-window.EN_META={title:"Tiếng Anh Kỹ Thuật — luyện nói kiểu ELSA",book:"Essential Grammar in Use, 3rd ed. — Raymond Murphy (Cambridge)",start:"2026-12-01",end:"2026-12-30",
+window.EN_META={title:"Tiếng Anh Kỹ Thuật — luyện nói kiểu ELSA",book:"Essential Grammar in Use, 3rd ed. — Raymond Murphy (Cambridge)",start:"2026-12-01",end:"2027-01-29",days:60,
 driveFolder:"https://drive.google.com/drive/folders/1htKzuKiIggG2hlmfxYPYuisk4TW-jGlX",
 bookLink:"https://drive.google.com/file/d/1yK92sIpRcrXPZx6AnbuuxSdukPtjS181/view"};
+/* Kế hoạch 60 ngày: 115 unit theo đúng thứ tự sách. Ngày 7,14,…,56 kiểm tra tuần; 58–59 tổng ôn; 60 thi cuối. */
 (function(){
-  const P=[
-  [[1],"foundation","Nền tảng + bắt đầu Bài 1","Làm quen bảng IPA, trọng âm, câu dùng hằng ngày ở công ty. Vào Bài 1: am/is/are, giới thiệu bản thân. Khoảng 1 giờ."],
-  [[1],"study","Bài 1: luyện phát âm và nói","Đọc lại hội thoại, luyện 14 từ mới, /ɪ/–/iː/, trọng âm từ. Làm bài luyện Bài 1."],
-  [[2],"study","Bài 2: What are you doing?","Hiện tại tiếp diễn, đuôi -ing /ɪŋ/, âm cuối /k t p/. Từ vựng xưởng: relay, wiring, conveyor."],
-  [[1,2],"review","Ôn Bài 1–2 + nghe","Nghe chép hội thoại, nói lại không nhìn chữ. Làm lại câu sai. Ôn thẻ SRS."],
-  [[3],"study","Bài 3: I work in a factory","Hiện tại đơn, do/does, trạng từ tần suất. Đuôi -s /s z ɪz/ — lỗi người Việt hay gặp nhất."],
-  [[3],"study","Bài 3: luyện -s và hội thoại","Đóng vai: What do you do? Do you work on Saturdays? Luyện cụm /st/ /pr/."],
-  [[1,2,3],"test","Kiểm tra tuần 1","Đề tuần 1 (Bài 1–3), chấm tự động. Sau đó ôn từ yếu."],
-  [[4],"study","Bài 4: am doing hay do? have got","So sánh hai thì hiện tại, have / have got. Âm /æ/–/e/, /ʒ/. Từ: pump, meter, overload."],
-  [[5],"study","Bài 5: What happened yesterday?","Quá khứ đơn, was/were, didn't. Đuôi -ed /t d ɪd/. Báo cáo sự cố."],
-  [[5],"study","Bài 5: luyện -ed và báo cáo","Viết 3 câu báo cáo sự cố hôm qua. Luyện nói was/were dạng yếu."],
-  [[4,5],"review","Ôn Bài 4–5","Nghe chọn nghĩa, xếp câu, ôn thẻ. Luyện hội thoại đối đáp 'Báo cáo sự cố'."],
-  [[6],"study","Bài 6: past continuous","was doing + did (when/while). Âm /θ/ /ð/ và /w/. Từ an toàn robot."],
-  [[7],"study","Bài 7: present perfect","have done, just/already/yet, ever, for/since/ago. Dạng yếu have/has."],
-  [[4,5,6,7],"test","Kiểm tra tuần 2","Đề tuần 2 (Bài 4–7), chấm tự động."],
-  [[7],"study","Bài 7: luyện nói tiến độ","Đóng vai báo cáo tiến độ dự án. Luyện /dʒ/–/j/ (just/yet)."],
-  [[8],"study","Bài 8: bị động","is done / was done / is being done / has been done. Đọc mô tả quy trình sản xuất tủ điện."],
-  [[9],"study","Bài 9: động từ bất quy tắc","be/have/do; học 11 động từ bất quy tắc thông dụng. Âm cuối /d z v l/."],
-  [[7,8,9],"review","Ôn Bài 7–9","Nghe chép, gõ chính tả động từ bất quy tắc, ôn thẻ SRS."],
-  [[10],"study","Bài 10: tương lai","am doing (lịch hẹn), going to, will/shall. Dark L, gonna. Cảm biến & tín hiệu analog."],
-  [[11],"study","Bài 11: nội quy an toàn","might, can/could, must/mustn't/don't need to. LOTO, PPE."],
-  [[8,9,10,11],"test","Kiểm tra tuần 3","Đề tuần 3 (Bài 8–11), chấm tự động."],
-  [[12],"study","Bài 12: lời khuyên & đề nghị","should, have to, would like, mệnh lệnh, let's, used to. Trọng âm câu."],
-  [[12],"study","Bài 12: luyện xử lý HMI","Đóng vai sự cố HMI; luyện câu mệnh lệnh an toàn."],
-  [[13],"study","Bài 13: there is / it","Mô tả tủ điện, vị trí linh kiện. Âm /r/ tiếng Anh, nối âm there are."],
-  [[14],"study","Bài 14: câu hỏi & gọi hỗ trợ kỹ thuật","Who/What/Which/How long, câu hỏi đuôi, câu hỏi gián tiếp, said/told. Ngữ điệu lên/xuống."],
-  [[14],"study","Bài 14: luyện gọi điện","Hội thoại đối đáp 'Gọi hỗ trợ kỹ thuật'. Đọc số 15/50, 13/30, mã lỗi."],
-  [[15],"study","Bài 15: and/so/because, when, if","Giải thích logic mạch điều khiển bằng tiếng Anh. Nối âm, /z/ cuối."],
-  [[12,13,14,15],"test","Kiểm tra tuần 4","Đề tuần 4 (Bài 12–15), chấm tự động."],
-  [[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"review","Tổng ôn","Ôn từ yếu, luyện lại các hội thoại, thử tự luyện 50 câu."],
-  [[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"test","Thi cuối khóa","Đề tổng hợp 15 bài. Xem kết quả và chọn bài cần ôn tiếp."]];
+  const N=60, TESTS=[7,14,21,28,35,42,49,56], REV=[58,59], FINAL=60, U=115;
+  const study=[]; for(let d=1;d<=N;d++) if(!TESTS.includes(d)&&!REV.includes(d)&&d!==FINAL) study.push(d);
+  const L=n=>(window.EN_UNITS||[]).find(u=>u.n===n)||{t:'Unit '+n};
   const WD=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
-  window.EN_PLAN=P.map((p,i)=>{const d=new Date(2026,11,1+i);const dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0');
-    return {n:i+1,iso:d.getFullYear()+'-'+mm+'-'+dd,date_vi:dd+'/'+mm+'/'+d.getFullYear(),wday:WD[d.getDay()],lessons:p[0],kind:p[1],title:p[2],detail:p[3]};});
-  window.EN_TEST_DAYS={7:'tuan-1',14:'tuan-2',21:'tuan-3',28:'tuan-4',30:'cuoi'};
+  const byDay={}; study.forEach((d,i)=>{ const a=Math.round(U*i/study.length)+1, b=Math.round(U*(i+1)/study.length); const ls=[]; for(let k=a;k<=b;k++) ls.push(k); byDay[d]=ls; });
+  const testUnits={}; TESTS.forEach((t,i)=>{ const ls=[]; for(let d=t-6;d<t;d++) if(byDay[d]) ls.push(...byDay[d]); testUnits['tuan-'+(i+1)]=ls; });
+  const all=[]; for(let k=1;k<=U;k++) all.push(k);
+  const rng=ls=>ls.length>1?'Unit '+ls[0]+'–'+ls[ls.length-1]:'Unit '+ls[0];
+  window.EN_TEST_UNITS=testUnits; window.EN_TEST_UNITS.cuoi=all;
+  window.EN_TEST_DAYS={}; TESTS.forEach((t,i)=>window.EN_TEST_DAYS[t]='tuan-'+(i+1)); window.EN_TEST_DAYS[FINAL]='cuoi';
+  window.EN_PLAN=[]; for(let n=1;n<=N;n++){ const d=new Date(2026,11,n); const dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0');
+    let lessons,kind,title,detail;
+    if(byDay[n]){ lessons=byDay[n]; kind=n===1?'foundation':'study'; title=rng(lessons)+': '+lessons.map(k=>L(k).t).join(' · ');
+      detail=(n===1?'Làm quen cách học (IPA, micro chấm điểm). ':'')+'Học theo sách: đọc giải thích từng unit (trang trái), làm bài tập kiểu sách (trang phải), học từ của unit, nghe và nói câu mẫu. Sách trang '+(lessons[0]*2)+'–'+(lessons[lessons.length-1]*2+1)+'.'; }
+    else if(TESTS.includes(n)){ const id=window.EN_TEST_DAYS[n]; lessons=testUnits[id]; kind='test'; title='Ôn tập + kiểm tra tuần '+id.slice(5)+' ('+rng(lessons)+')'; detail='Ôn lại các unit trong tuần rồi làm đề kiểm tra chấm tự động. Sau đó ôn từ yếu.'; }
+    else if(n===58){ lessons=all.slice(0,57); kind='review'; title='Tổng ôn 1: Unit 1–57'; detail='Các thì, bị động, động từ khuyết thiếu, câu hỏi, -ing/to, đại từ. Xem Phụ lục 1–4 (bị động, động từ bất quy tắc, dạng rút gọn).'; }
+    else if(n===59){ lessons=all.slice(57); kind='review'; title='Tổng ôn 2: Unit 58–115'; detail='Mạo từ, từ hạn định, tính từ/trạng từ, trật tự từ, liên từ, giới từ, cụm động từ. Xem Phụ lục 5–7 (chính tả, cụm động từ).'; }
+    else { lessons=all; kind='test'; title='Thi cuối khóa (Unit 1–115)'; detail='Đề tổng hợp toàn bộ 115 unit, chấm tự động. Xem kết quả và chọn unit cần ôn tiếp.'; }
+    window.EN_PLAN.push({n,iso:d.getFullYear()+'-'+mm+'-'+dd,date_vi:dd+'/'+mm+'/'+d.getFullYear(),wday:WD[d.getDay()],lessons,kind,title,detail}); }
 })();
 /* Câu dùng hằng ngày ở công ty / trên lớp */
 window.EN_CLASSROOM=[
@@ -75,24 +60,8 @@ window.EN_STRESS=[
 {hint:"Ba âm tiết — Ooo",items:[{w:"customer",ipa:"/ˈkʌstəmər/",vi:"khách hàng"},{w:"factory",ipa:"/ˈfæktəri/",vi:"nhà máy"},{w:"operator",ipa:"/ˈɑːpəreɪtər/",vi:"người vận hành"},{w:"terminal",ipa:"/ˈtɜːrmɪnl/",vi:"cầu đấu"}]},
 {hint:"Ba âm tiết — oOo",items:[{w:"electric",ipa:"/ɪˈlektrɪk/",vi:"điện"},{w:"inverter",ipa:"/ɪnˈvɜːrtər/",vi:"biến tần"},{w:"component",ipa:"/kəmˈpoʊnənt/",vi:"linh kiện"},{w:"conveyor",ipa:"/kənˈveɪər/",vi:"băng tải"}]},
 {hint:"Đuôi -tion: nhấn ngay trước -tion",items:[{w:"insulation",ipa:"/ˌɪnsəˈleɪʃn/",vi:"cách điện"},{w:"vibration",ipa:"/vaɪˈbreɪʃn/",vi:"độ rung"},{w:"communication",ipa:"/kəˌmjuːnɪˈkeɪʃn/",vi:"truyền thông"},{w:"specification",ipa:"/ˌspesɪfɪˈkeɪʃn/",vi:"thông số"}]}];
-/* Đánh giá đầu vào: 16 mục */
-window.EN_PLACEMENT=[
-{kind:"mc",q:"She ___ an engineer.",o:["is","are","am"],a:0,lesson:1},
-{kind:"mc",q:"___ you from Germany?",o:["Is","Are","Do"],a:1,lesson:1},
-{kind:"mc",q:"Look! The motor ___.",o:["is running","runs","run"],a:0,lesson:2},
-{kind:"mc",q:"He ___ at eight every day.",o:["start","starts","starting"],a:1,lesson:3},
-{kind:"mc",q:"___ she work on Saturdays?",o:["Do","Does","Is"],a:1,lesson:3},
-{kind:"mc",q:"I ___ what this error means.",o:["don't know","am not knowing","not know"],a:0,lesson:4},
-{kind:"mc",q:"We ___ the cable yesterday.",o:["replace","replaced","have replaced"],a:1,lesson:5},
-{kind:"mc",q:"I ___ when the alarm went off.",o:["was working","worked","am working"],a:0,lesson:6},
-{kind:"mc",q:"Have you finished ___?",o:["yet","already","since"],a:0,lesson:7},
-{kind:"mc",q:"The panels ___ every day.",o:["test","are tested","are testing"],a:1,lesson:8},
-{kind:"mc",q:"I'm ___ replace the sensor tomorrow.",o:["will","going to","go to"],a:1,lesson:10},
-{kind:"mc",q:"You ___ touch live wires.",o:["mustn't","don't need to","might"],a:0,lesson:11},
-{kind:"mc",q:"Do you know what this ___?",o:["does mean","means","mean"],a:1,lesson:14},
-{kind:"mc",q:"If it overheats, the relay ___.",o:["trips","tripped","would trip"],a:0,lesson:15},
-{kind:"listen",w:"maintenance",o:["bảo trì","sản xuất","lắp đặt"],a:0,lesson:1},
-{kind:"listen",w:"circuit breaker",o:["aptomat","cầu chì","rơ-le"],a:0,lesson:2}];
+/* Đánh giá đầu vào: 16 câu lấy từ các unit trải đều cuốn sách */
+window.EN_PLACEMENT_UNITS=[1,5,10,12,15,20,21,26,31,44,52,65,76,88,99,103];
 /* Bộ từ vựng kỹ thuật bổ sung (nhãn "bổ sung") — [từ, IPA, nghĩa, nhóm] */
 window.EN_TECH=(function(){const G={dien:"Điện cơ bản",plc:"PLC & tự động hóa",co:"Cơ khí & máy",an:"An toàn",vp:"Công việc & email",qc:"Chất lượng & kiểm tra"};
 const R=[
@@ -256,4 +225,14 @@ c:{npc:{en:"From six thirty to ten.",vi:"Từ sáu rưỡi đến mười giờ.
 c2:{npc:{en:"No problem. Anything else?",vi:"Không sao. Anh cần gì nữa không?"},opts:[
 {en:"Could you call a taxi for me at seven tomorrow?",vi:"Bạn gọi giúp tôi taxi lúc bảy giờ sáng mai được không?",style:"polite",next:"end"}]},
 end:{npc:{en:"Of course. Enjoy your stay!",vi:"Tất nhiên. Chúc anh nghỉ ngơi vui vẻ!"},end:true}}}
+];
+/* Phụ lục 1–7 theo sách (bảng tra cứu, diễn giải tiếng Việt) */
+window.EN_APPX=[
+ {n:1,t:'Active and passive',vi:'Chủ động và bị động',b:'Bị động = be (chia theo thì) + V3. Dùng khi việc được làm quan trọng hơn người làm.',tb:[['Thì','Chủ động','Bị động'],['Hiện tại đơn','They make cars here.','Cars are made here.'],['Hiện tại tiếp diễn','They are cleaning the room.','The room is being cleaned.'],['Quá khứ đơn','Someone stole my bike.','My bike was stolen.'],['Quá khứ tiếp diễn','They were repairing the road.','The road was being repaired.'],['Hiện tại hoàn thành','They have repaired the machine.','The machine has been repaired.'],['Quá khứ hoàn thành','They had finished the work.','The work had been finished.'],['will / can / must…','They will send the report.','The report will be sent.']]},
+ {n:2,t:'List of irregular verbs',vi:'Bảng động từ bất quy tắc',b:'Cột 2 dùng cho quá khứ đơn (I went). Cột 3 (V3) dùng cho hiện tại hoàn thành (I have gone) và bị động (it was made).',verbs:'be was/were been|beat beat beaten|become became become|begin began begun|bend bent bent|bet bet bet|bite bit bitten|blow blew blown|break broke broken|bring brought brought|broadcast broadcast broadcast|build built built|burst burst burst|buy bought bought|catch caught caught|choose chose chosen|come came come|cost cost cost|creep crept crept|cut cut cut|deal dealt dealt|dig dug dug|do did done|draw drew drawn|drink drank drunk|drive drove driven|eat ate eaten|fall fell fallen|feed fed fed|feel felt felt|fight fought fought|find found found|flee fled fled|fly flew flown|forbid forbade forbidden|forget forgot forgotten|forgive forgave forgiven|freeze froze frozen|get got got|give gave given|go went gone|grow grew grown|hang hung hung|have had had|hear heard heard|hide hid hidden|hit hit hit|hold held held|hurt hurt hurt|keep kept kept|kneel knelt knelt|know knew known|lay laid laid|lead led led|leave left left|lend lent lent|let let let|lie lay lain|light lit lit|lose lost lost|make made made|mean meant meant|meet met met|pay paid paid|put put put|quit quit quit|read read read|ride rode ridden|ring rang rung|rise rose risen|run ran run|say said said|see saw seen|seek sought sought|sell sold sold|send sent sent|set set set|sew sewed sewn|shake shook shaken|shine shone shone|shoot shot shot|show showed shown|shrink shrank shrunk|shut shut shut|sing sang sung|sink sank sunk|sit sat sat|sleep slept slept|slide slid slid|speak spoke spoken|spend spent spent|spit spat spat|split split split|spread spread spread|spring sprang sprung|stand stood stood|steal stole stolen|stick stuck stuck|sting stung stung|stink stank stunk|strike struck struck|swear swore sworn|sweep swept swept|swim swam swum|swing swung swung|take took taken|teach taught taught|tear tore torn|tell told told|think thought thought|throw threw thrown|understand understood understood|wake woke woken|wear wore worn|weep wept wept|win won won|write wrote written'},
+ {n:3,t:'Irregular verbs in groups',vi:'Động từ bất quy tắc theo nhóm',b:'Học theo nhóm cùng kiểu biến đổi sẽ dễ nhớ hơn.',tb:[['Nhóm','Ví dụ'],['A A A (giống nhau cả 3)','cost cost cost · cut · hit · hurt · let · put · shut · set · spread'],['A B B (cột 2 = cột 3)','lend lent · send sent · spend spent · build built · lose lost · sleep slept · feel felt · keep kept · leave left · meet met'],['…ought / …aught','bring brought · buy bought · fight fought · think thought · catch caught · teach taught'],['i – a – u','begin began begun · drink drank drunk · ring rang rung · sing sang sung · swim swam swum'],['… – o – …en','break broke broken · choose chose chosen · speak spoke spoken · steal stole stolen · wake woke woken'],['… – ew – …own','blow blew blown · grow grew grown · know knew known · throw threw thrown · fly flew flown'],['… – ore – …orn','tear tore torn · wear wore worn · swear swore sworn']]},
+ {n:4,t:'Short forms',vi:'Dạng rút gọn (I\'m, it\'s, didn\'t…)',b:'Dạng rút gọn dùng trong văn nói và viết thân mật. Không rút gọn khi trợ động từ đứng cuối câu: "Yes, I am." (không nói "Yes, I\'m.").',tb:[['Đầy đủ','Rút gọn'],['I am / you are / he is','I\'m / you\'re / he\'s'],['I have / he has','I\'ve / he\'s'],['I will / I would / I had','I\'ll / I\'d / I\'d'],['is not / are not','isn\'t / aren\'t'],['was not / were not','wasn\'t / weren\'t'],['do not / does not / did not','don\'t / doesn\'t / didn\'t'],['have not / has not','haven\'t / hasn\'t'],['will not / would not','won\'t / wouldn\'t'],['cannot / could not','can\'t / couldn\'t'],['must not / should not','mustn\'t / shouldn\'t'],['let us','let\'s']]},
+ {n:5,t:'Spelling',vi:'Quy tắc chính tả khi thêm -s, -ing, -ed, -er, -est',b:'Một số đuôi làm thay đổi cách viết của từ gốc.',tb:[['Quy tắc','Ví dụ'],['-s / -es: sau s, sh, ch, x thêm -es','pass → passes · wash → washes · watch → watches · box → boxes · go → goes'],['phụ âm + y → -ies / -ied','study → studies, studied · carry → carries · city → cities'],['nguyên âm + y giữ y','play → plays, played · enjoy → enjoys'],['-e cuối bỏ trước -ing/-ed','make → making · use → using, used · late → later'],['ie → y + ing','lie → lying · die → dying'],['1 nguyên âm + 1 phụ âm (âm tiết nhấn) → gấp đôi','stop → stopping, stopped · plan → planned · big → bigger · prefer → preferred'],['không gấp đôi khi không nhấn cuối / 2 nguyên âm','visit → visited · open → opening · rain → raining · need → needed'],['-l (Anh-Anh gấp đôi)','travel → travelling (Anh) / traveling (Mỹ)']]},
+ {n:6,t:'Phrasal verbs (look out / take off etc.)',vi:'Cụm động từ không có tân ngữ',b:'Động từ + in/out/on/off/up/down/away/back/over/round… tạo nghĩa mới.',tb:[['Cụm','Nghĩa','Ví dụ'],['look out','coi chừng','Look out! There\'s a car.'],['take off','(máy bay) cất cánh','The plane took off on time.'],['break down','(máy) hỏng','The machine broke down again.'],['get up','thức dậy','I get up at six.'],['go away / come back','đi khỏi / quay lại','Go away! · She came back late.'],['hold on','chờ một chút','Hold on, please.'],['sit down / stand up','ngồi xuống / đứng dậy','Please sit down.'],['wake up','tỉnh giấc','I woke up early.'],['get on / get off','lên / xuống xe','Get off at the next stop.'],['carry on','tiếp tục','Carry on working.']]},
+ {n:7,t:'Phrasal verbs + object (fill in a form / put out a fire etc.)',vi:'Cụm động từ có tân ngữ',b:'Tân ngữ là danh từ đứng trước hoặc sau giới từ; đại từ (it/them) phải đứng giữa: turn it off (không nói turn off it).',tb:[['Cụm','Nghĩa','Ví dụ'],['fill in / fill out','điền (mẫu đơn)','Fill in this form, please.'],['put out','dập (lửa)','They put out the fire.'],['turn on / turn off','bật / tắt','Turn off the power. · Turn it off.'],['switch on / switch off','bật / tắt (công tắc)','Switch the light on.'],['pick up','nhặt lên; đón','Can you pick me up at 5?'],['put on / take off','mặc vào / cởi ra','Put on your helmet.'],['try on','mặc thử','Can I try it on?'],['throw away','vứt bỏ','Don\'t throw it away.'],['give back','trả lại','I gave the book back.'],['look up','tra (từ điển)','Look the word up.'],['write down','ghi lại','Write it down.'],['call back / ring back','gọi lại','I\'ll call you back.']]}
 ];

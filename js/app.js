@@ -106,12 +106,20 @@
     if(it.autoSay&&it.say&&!E.RUN.state.said){ E.RUN.state.said=true; setTimeout(()=>SP.speak(it.say),350); }
     const t=document.getElementById('typ'); if(t){ t.focus(); t.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkType(); } }); }
   }
+  /* chuẩn hóa để chấm bài viết: I'm = I am, don't = do not … */
+  E.expand=function(t,alt){ let s=SP.norm(t); if(alt) s=s.replace(/\b(he|she|it|that|there|what|where|who)'s\b/g,'$1 has').replace(/'d\b/g,' had');
+    s=s.replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/\bshan't\b/g,'shall not').replace(/n't\b/g,' not')
+     .replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would')
+     .replace(/\b(he|she|it|that|there|what|where|who|how|here)'s\b/g,'$1 is').replace(/\blet's\b/g,'let us');
+    return s.replace(/\s+/g,' ').trim(); };
   function checkType(){
     const it=E.cur(), st=E.RUN.state; const inp=document.getElementById('typ'); if(!inp||st.done) return;
     const val=inp.value.trim(); st.val=val; let score;
-    if(it.sentence){ score=Math.round(SP.textSim(it.answer,val)*100); const al=SP.align(it.answer,val);
+    const X=E.expand;
+    if(it.sentence&&(X(it.answer)===X(val)||X(it.answer,1)===X(val,1))){ score=100; st.fb='<p class="ok-msg">Chính xác! '+esc(it.answer)+'</p>'; }
+    else if(it.sentence){ score=Math.round(SP.textSim(X(it.answer),X(val))*100); const al=SP.align(it.answer,val);
       st.fb='<div class="syl-row" style="justify-content:flex-start">'+al.map(x=>{ const s=x.r?SP.sim(x.t,x.r):0; const b=s>=0.99?'green':s>=0.6?'yellow':'red'; return '<span class="syl '+b+'">'+esc(x.t)+'<small>'+(b==='green'?'✓':esc(x.r||'—'))+'</small></span>'; }).join('')+'</div><p><strong>'+score+'%</strong> · Đáp án: '+esc(it.answer)+'</p>'; }
-    else { const a=SP.norm(it.answer), v=SP.norm(val); const s=SP.sim(a,v); score=a===v?100:s>=0.8?60:0;
+    else { const a=X(it.answer), v=X(val); const s=SP.sim(a,v); score=(a===v||X(it.answer,1)===X(val,1))?100:s>=0.8?60:0;
       st.fb=score===100?'<p class="ok-msg">Chính xác! '+esc(it.answer)+' '+esc(it.reveal||'')+'</p>':'<p class="'+(score?'yellow':'red')+'"><strong>'+(score?'Gần đúng':'Chưa đúng')+'.</strong> Đáp án: <strong>'+esc(it.answer)+'</strong> '+esc(it.reveal||'')+'</p>'; }
     E.finishItem(score,{label:esc(it.answer)+(val?' (bạn gõ: '+esc(val)+')':'')}); E.render(); if(score===100&&it.answer.split(' ').length<4) SP.speak(it.answer);
   }

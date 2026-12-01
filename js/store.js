@@ -141,7 +141,7 @@
   }
   function planDayNumber(){
     const start=new Date(2026,11,1);
-    const end=new Date(2026,11,30);
+    const end=new Date(2027,0,29);
     const now=new Date(); now.setHours(0,0,0,0);
     let d=now;
     if(d<start) d=start;
@@ -266,7 +266,7 @@
   function focusDay(){
     const s=load();
     const f=s.settings&&s.settings.focusDay;
-    if(f>=1 && f<=30) return Number(f);
+    if(f>=1 && f<=60) return Number(f);
     return planDayNumber();
   }
   function setFocusDay(n){
@@ -278,12 +278,12 @@
   function selectedDays(){
     const s=load();
     const a=s.settings&&s.settings.selectedDays;
-    return Array.isArray(a)?a.map(Number).filter(n=>n>=1&&n<=30).sort((x,y)=>x-y):[];
+    return Array.isArray(a)?a.map(Number).filter(n=>n>=1&&n<=60).sort((x,y)=>x-y):[];
   }
   function setSelectedDays(arr){
     const s=load();
     s.settings=s.settings||{};
-    s.settings.selectedDays=[...new Set((arr||[]).map(Number).filter(n=>n>=1&&n<=30))].sort((a,b)=>a-b);
+    s.settings.selectedDays=[...new Set((arr||[]).map(Number).filter(n=>n>=1&&n<=60))].sort((a,b)=>a-b);
     save(s);
   }
   function toggleSelectedDay(n){

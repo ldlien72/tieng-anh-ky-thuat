@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Tiếng Anh Kỹ Thuật",
   "short_name": "Tiếng Anh KT",
-  "description": "Essential Grammar in Use — luyện nói kiểu ELSA, 15 bài trong 30 ngày, tiếng Anh cho kỹ sư điện / PLC.",
+  "description": "Essential Grammar in Use — 115 unit theo đúng sách trong 60 ngày, luyện nói kiểu ELSA, kèm từ kỹ thuật bổ sung.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

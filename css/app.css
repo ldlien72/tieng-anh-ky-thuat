@@ -348,3 +348,11 @@ strong.green,.green{color:var(--green)} strong.yellow,.yellow{color:var(--yellow
 .mini{font-size:.78rem}
 select{max-width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:4px 8px}
 .rd-w small{font-family:inherit}
+/* bảng ngữ pháp kiểu sách */
+.tbl-wrap{overflow-x:auto;margin:8px 0 12px;-webkit-overflow-scrolling:touch}
+.gtable{border-collapse:collapse;width:100%;font-size:.92rem;min-width:0}
+.gtable th,.gtable td{border:1px solid var(--line,#ddd);padding:6px 8px;text-align:left;vertical-align:top;word-break:normal;overflow-wrap:anywhere}
+.gtable th{background:rgba(108,92,231,.08);font-weight:700}
+.sec-h{margin:18px 4px 8px}
+.ex-list{padding-left:20px}
+.ex-list li{margin:4px 0}

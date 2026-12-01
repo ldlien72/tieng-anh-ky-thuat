@@ -1,5 +1,5 @@
 /* Service worker — lưu toàn bộ tệp để học offline */
-const CACHE='takt-v1';
+const CACHE='takt-v2';
 const ASSETS=['./','./index.html','./manifest.json','./css/app.css','./js/lessons.js','./js/data.js','./js/store.js','./js/speech.js','./js/voice.js','./js/core.js','./js/app.js','./js/views1.js','./js/views2.js',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-192-maskable.png','./icons/icon-512-maskable.png','./icons/apple-touch-icon.png','./icons/favicon-32.png'];
 self.addEventListener('install',ev=>{ ev.waitUntil((async()=>{ const c=await caches.open(CACHE); await c.addAll(ASSETS); await self.skipWaiting(); })()); });

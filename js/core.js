@@ -24,7 +24,18 @@
   G.ipaMC=(ns,n)=>{ const pool=E.lessonVocab(ns,false), all=E.allVocab(); return E.sample(pool,n).map(v=>{ const m=mcFrom(v.w, distract(all.filter(x=>x.w!==v.w),v,'w',3)); return {type:'mc',skill:'phatam',head:'Phiên âm này là từ nào?',q:v.ipa,qcls:'tpy big',o:m.o,a:m.a,words:[v.w],sayAfter:v.w}; }); };
   G.listenMC=(ns,n)=>{ const pool=E.lessonVocab(ns,true), all=E.allVocab(); return E.sample(pool,n).map(v=>{ const m=mcFrom(v.vi, distract(all.filter(x=>x.w!==v.w),v,'vi',3)); return {type:'mc',skill:'nghe',head:'Nghe và chọn nghĩa',say:v.w,autoSay:true,hideQ:true,q:v.w,o:m.o,a:m.a,words:[v.w],reveal:v.w+' '+v.ipa}; }); };
   G.listenSentMC=(ns,n)=>{ const pool=E.sentences(ns); return E.sample(pool,n).map(s=>{ const m=mcFrom(s.vi, distract(pool.filter(x=>x.en!==s.en),s,'vi',2)); return {type:'mc',skill:'nghe',head:'Nghe câu và chọn nghĩa',say:s.en,autoSay:true,hideQ:true,q:s.en,o:m.o,a:m.a,reveal:s.en}; }); };
-  G.grammar=(ns,n)=>{ const pool=[]; [].concat(ns).forEach(k=>{ const L=E.L(k); L.gq.forEach(g=>pool.push(Object.assign({lesson:k},g))); }); return E.sample(pool,n).map(g=>{ const m=mcFrom(g.o[g.a], g.o.filter((_,i)=>i!==g.a)); return {type:'mc',skill:'nguphap',head:'Chọn đáp án đúng · Bài '+g.lesson,q:g.q,o:m.o,a:m.a,sayAfter:g.q.replace('___',g.o[g.a]).replace(/^Choose.*:$/,g.o[g.a])}; }); };
+  G.grammar=(ns,n)=>{ const pool=[]; [].concat(ns).forEach(k=>{ const L=E.L(k); L.gq.forEach(g=>pool.push(Object.assign({lesson:k},g))); }); return E.sample(pool,n).map(g=>{ const m=mcFrom(g.o[g.a], g.o.filter((_,i)=>i!==g.a)); const full=g.q.includes('___')?g.q.replace('___',g.o[g.a]):g.o[g.a]; return {type:'mc',skill:'nguphap',head:(g.q.includes('___')?'Chọn từ đúng điền vào chỗ trống':'Chọn câu đúng')+' · Unit '+g.lesson,q:g.q.includes('___')?g.q:g.q,o:m.o,a:m.a,sayAfter:full,words:[]}; }); };
+  /* Bài tập viết kiểu trang phải của sách (viết lại câu, xếp từ, điền dạng đúng) */
+  function wItem(x,k){
+    if(x.a==='-'){ const o=['— (không cần từ nào)','the','a/an']; return {type:'mc',skill:'nguphap',head:'Bài tập · Unit '+k+' — điền từ hay để trống?',q:x.p,o,a:0}; }
+    const multi=x.a.split(/\s+/).length>2;
+    return {type:'type',skill:'viet',head:'Bài tập · Unit '+k,prompt:x.p,answer:x.a,sentence:multi,hint:'Bắt đầu bằng: '+x.a.split(/\s+/).slice(0,multi?2:1).join(' ')+' … ('+x.a.split(/\s+/).length+' từ)'};
+  }
+  G.write=(ns,n,inOrder)=>{ const pool=[]; [].concat(ns).forEach(k=>{ const L=E.L(k); (L.wr||[]).forEach(x=>pool.push(wItem(x,k))); }); return inOrder?pool.slice(0,n||pool.length):E.sample(pool,n); };
+  /* Toàn bộ bài tập của một unit theo thứ tự sách: điền chỗ trống trước, viết câu sau */
+  G.unitExercises=k=>{ const L=E.L(k); const gq=L.gq.map(g=>{ const m=mcFrom(g.o[g.a], g.o.filter((_,i)=>i!==g.a)); return {type:'mc',skill:'nguphap',head:'Unit '+k+' · '+(g.q.includes('___')?'Điền vào chỗ trống':'Chọn câu đúng'),q:g.q,o:m.o,a:m.a,sayAfter:g.q.includes('___')?g.q.replace('___',g.o[g.a]):g.o[g.a]}; }); return gq.concat((L.wr||[]).map(x=>wItem(x,k))); };
+  E.unitInfo=k=>{ const L=E.L(k); return L.grammar.map(g=>({type:'info',html:'<h3>'+esc(g.title)+' <span class="tag">Unit '+k+'</span></h3>'+E.gBody(g)})).concat([{type:'info',html:'<h3>Câu mẫu · Unit '+k+'</h3>'+L.examples.slice(0,5).map(x=>'<p>'+E.play(x.en)+' <strong>'+esc(x.en)+'</strong><br><span class="muted">'+esc(x.vi)+'</span></p>').join('')}]); };
+  E.gBody=g=>'<p>'+esc(g.body)+'</p>'+(g.tb?'<div class="tbl-wrap"><table class="gtable">'+g.tb.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+esc(c)+'</th>':'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>':'');
   G.order=(ns,n)=>{ const pool=E.sentences(ns).filter(s=>{ const k=s.en.split(/\s+/).length; return k>=4&&k<=10; }); return E.sample(pool,n).map(s=>({type:'order',skill:'viet',vi:s.vi,answer:s.en})); };
   G.dictWord=(ns,n)=>{ const pool=E.lessonVocab(ns,true).filter(v=>/^[a-z' -]+$/i.test(v.w)); return E.sample(pool,n).map(v=>({type:'type',skill:'viet',head:'Nghe và gõ lại từ',say:v.w,autoSay:true,answer:v.w,hint:v.vi,words:[v.w],reveal:v.ipa})); };
   G.typeMeaning=(ns,n)=>{ const pool=E.lessonVocab(ns,true).filter(v=>/^[a-z' -]+$/i.test(v.w)); return E.sample(pool,n).map(v=>({type:'type',skill:'viet',head:'Gõ từ tiếng Anh có nghĩa',prompt:v.vi,answer:v.w,hint:v.ipa+' · '+v.w.length+' chữ cái, bắt đầu bằng "'+v.w[0]+'"',words:[v.w]})); };
@@ -33,16 +44,16 @@
   G.learnWords=(ns,n,offset)=>{ const pool=E.lessonVocab(ns,false); const sl=pool.slice(offset||0,(offset||0)+n); return sl.map(v=>({type:'speak',skill:'tuvung',learn:true,text:v.w,ipa:v.ipa,vi:v.vi,typ:v.typ,forms:v.forms,words:[v.w]})); };
   G.speakSent=(ns,n)=>{ const pool=E.sentences(ns).filter(s=>s.en.split(/\s+/).length<=10); return E.sample(pool,n).map(s=>({type:'speak',skill:'phatam',text:s.en,vi:s.vi,sentence:true})); };
   G.pron=(ns)=>{ const out=[]; [].concat(ns).forEach(k=>{ const L=E.L(k); L.pron.forEach(p=>{ out.push({type:'info',html:'<h3>'+esc(p.title)+'</h3><p>'+esc(p.body)+'</p>'}); p.items.forEach(t=>{ const lx=w.ENSpeech.lookup(t); out.push({type:'speak',skill:'phatam',text:t,ipa:lx&&t.split(' ').length===1?lx.ipa:'',vi:lx&&t.split(' ').length===1?lx.vi:'',sentence:t.split(' ').length>1,focus:p.title}); }); }); }); return out; };
-  G.read=(ns,n)=>{ const out=[]; [].concat(ns).forEach(k=>{ const L=E.L(k); const ctx='<details class="hint-box"><summary>Xem lại hội thoại Bài '+k+'</summary>'+L.dialogue.map(d=>'<p><strong>'+d.who+':</strong> '+esc(d.en)+'</p>').join('')+'</details>'; L.read.forEach(r=>{ const m=mcFrom(r.o[r.a], r.o.filter((_,i)=>i!==r.a)); out.push({type:'mc',skill:'doc',head:'Đọc hiểu · Bài '+k,q:r.q,ctx,o:m.o,a:m.a}); }); }); return E.sample(out,n); };
+  G.read=(ns,n)=>{ const out=[]; [].concat(ns).forEach(k=>{ const L=E.L(k); const ctx='<details class="hint-box"><summary>Xem lại câu mẫu Unit '+k+'</summary>'+L.dialogue.map(d=>'<p><strong>'+d.who+':</strong> '+esc(d.en)+'</p>').join('')+'</details>'; L.read.forEach(r=>{ const m=mcFrom(r.o[r.a], r.o.filter((_,i)=>i!==r.a)); out.push({type:'mc',skill:'doc',head:'Đọc hiểu · Bài '+k,q:r.q,ctx,o:m.o,a:m.a}); }); }); return E.sample(out,n); };
   G.pairs=n=>E.sample(w.EN_PAIRS,n).map(p=>{ const pick=Math.random()<0.5?p.a:p.b; const m=mcFrom(pick.w,[pick===p.a?p.b.w:p.a.w]); return {type:'mc',skill:'nghe',head:'Nghe phân biệt: '+p.focus,say:pick.w,autoSay:true,hideQ:true,q:pick.w,o:m.o,a:m.a,reveal:pick.w+' '+pick.ipa+' — '+pick.vi}; });
 
   /* Bộ đề */
   E.quizFor=id=>{
     let m=/^luyen-(\d+)$/.exec(id);
-    if(m){ const n=Number(m[1]); return {title:'Luyện tập Bài '+n,items:[].concat(G.vocabMC(n,4),G.ipaMC(n,2),G.listenMC(n,2),G.grammar(n,5),G.order(n,2),G.dictWord(n,1),G.read(n,2))}; }
-    const W={'tuan-1':[1,2,3],'tuan-2':[4,5,6,7],'tuan-3':[8,9,10,11],'tuan-4':[12,13,14,15]};
-    if(W[id]){ const ns=W[id]; return {title:'Kiểm tra '+id.replace('tuan-','tuần ')+' · Bài '+ns[0]+'–'+ns[ns.length-1],test:true,items:E.shuffle([].concat(G.vocabMC(ns,5),G.listenMC(ns,3),G.listenSentMC(ns,2),G.grammar(ns,6),G.order(ns,2),G.dictWord(ns,1),G.read(ns,1)))}; }
-    if(id==='cuoi'){ const ns=w.EN_LESSONS.map(l=>l.n); return {title:'Thi cuối khóa · 15 bài',test:true,items:E.shuffle([].concat(G.vocabMC(ns,8),G.ipaMC(ns,2),G.listenMC(ns,4),G.listenSentMC(ns,3),G.grammar(ns,10),G.order(ns,3),G.dictWord(ns,2),G.read(ns,3)))}; }
+    if(m){ const n=Number(m[1]); return {title:'Luyện tập Unit '+n,items:[].concat(G.grammar(n,5),G.write(n,3),G.vocabMC(n,3),G.listenSentMC(n,2),G.order(n,2),G.read(n,1))}; }
+    const T=w.EN_TEST_UNITS||{};
+    if(/^tuan-\d+$/.test(id)&&T[id]){ const ns=T[id]; return {title:'Kiểm tra tuần '+id.slice(5)+' · Unit '+ns[0]+'–'+ns[ns.length-1],test:true,items:E.shuffle([].concat(G.grammar(ns,8),G.write(ns,3),G.vocabMC(ns,4),G.listenSentMC(ns,2),G.order(ns,2),G.dictWord(ns,1)))}; }
+    if(id==='cuoi'){ const ns=w.EN_LESSONS.map(l=>l.n); return {title:'Thi cuối khóa · 115 unit',test:true,items:E.shuffle([].concat(G.grammar(ns,14),G.write(ns,4),G.vocabMC(ns,6),G.listenSentMC(ns,3),G.order(ns,2),G.ipaMC(ns,1)))}; }
     return null;
   };
 
