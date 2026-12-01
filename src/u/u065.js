@@ -52,7 +52,7 @@ voc:'same|adj|giống nhau, cùng;world|n|thế giới;sun|n|mặt trời;moon|n
 q:'___ sky is blue.=The~A~-|We watched ___ all evening.=television~the television~a television|What did you have for ___?=breakfast~the breakfast~a breakfast|I\'ll see you ___ week.=next~the next~a next|We live in ___ same street.=the~a~-|I often listen to ___ radio.=the~a~-|Who is ___ best player?=the~a~-|My office is on ___ first floor.=the~a~-',
 w:'(the? Have you ever been to ___ moon?)=>the|(the? I\'ll see you ___ next week.)=>-|(the? We had ___ dinner at 8.)=>-|(the? Let\'s go to ___ cinema.)=>the|(the? They live in ___ same building.)=>the'});
 
-U(71,'go to work go home go to the cinema','go to work / go home / go to the cinema — the hay không','A and the',{
+U(71,'go to work / go home / go to the cinema','go to work / go home / go to the cinema — the hay không','A and the',{
 ex:[['A','Không dùng the','go to work, be at work, start work, finish work; go to school, be at school; go to university / college; go to hospital, be in hospital; go to prison; go to church; go to bed, be in bed; go home, be at home.'],
 ['B','Dùng the','go to the bank, the post office, the cinema, the theatre, the station, the airport, the city centre, the doctor, the dentist: I went to the bank and then I went to the post office.'],
 ['C','So sánh','Ben is in hospital (bị ốm, đang điều trị) — Jane went to the hospital to visit Ben (chỉ đến thăm).']],
