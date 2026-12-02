@@ -317,6 +317,19 @@
   }
   function avg(a){ return a.length?a.reduce((x,y)=>x+y,0)/a.length:0; }
   /* Ngữ điệu: so sánh cao độ phần cuối với phần giữa */
+  function trackPitch(pcm, sr){
+    if(!pcm||!pcm.length||!sr) return [];
+    const hop=Math.round(sr*0.01), win=Math.round(sr*0.04);
+    const frames=[];
+    for(let i=0;i+win<=pcm.length;i+=hop){
+      const seg=pcm.subarray?pcm.subarray(i,i+win):pcm.slice(i,i+win);
+      let s=0; for(let k=0;k<seg.length;k++) s+=seg[k]*seg[k];
+      const rms=Math.sqrt(s/seg.length);
+      const f0=rms>=0.01?pitch(seg,sr):0;
+      frames.push({t:i/sr,rms,f0});
+    }
+    return frames;
+  }
   function intonation(frames){
     const v=(frames||[]).filter(f=>f.f0>0);
     if(v.length<8) return null;
@@ -335,5 +348,5 @@
     const pts=c.map((y,i)=>((i/(n-1))*width).toFixed(1)+','+(height-((y-mn)/(mx-mn))*height).toFixed(1)).join(' ');
     return '<svg class="pitch-svg" viewBox="0 0 '+width+' '+height+'" width="100%" height="'+height+'" role="img" aria-label="Đường cao độ giọng"><polyline fill="none" stroke="var(--violet)" stroke-width="3" stroke-linejoin="round" points="'+pts+'"/></svg>';
   }
-  w.ENVoice={start, stop, isActive:()=>!!(S&&S.active), intonation, contourSVG, micMode, setMicMode, effMode, pref, isSecure, collapse, MSG, pitch, pcmToWavBlob, trimPcm, recUrl, playPcm};
+  w.ENVoice={start, stop, isActive:()=>!!(S&&S.active), intonation, contourSVG, trackPitch, micMode, setMicMode, effMode, pref, isSecure, collapse, MSG, pitch, pcmToWavBlob, trimPcm, recUrl, playPcm};
 })(window);

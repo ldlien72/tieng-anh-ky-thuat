@@ -14,7 +14,7 @@
     return us.find(v=>/Google|Samantha|Aria|Jenny|Natural/i.test(v.name)) || us[0] || voices[0] || null;
   }
   function getSpeed(){ try{ return Number(w.ENStore.load().settings.speed)||0.9; }catch(e){ return 0.9; } }
-  function speak(text, rate, onend){
+  function speakDevice(text, rate, onend){
     if(!('speechSynthesis' in w)){ if(onend) onend(); return false; }
     try{
       speechSynthesis.cancel();
@@ -26,7 +26,11 @@
       return true;
     }catch(e){ if(onend) onend(); return false; }
   }
-  function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+  function speak(text, rate, onend){
+    if(w.ENTts&&w.ENTts.speak) return w.ENTts.speak(text, rate, onend);
+    return speakDevice(text, rate, onend);
+  }
+  function stopSpeak(){ try{ if(w.ENTts&&w.ENTts.stop) w.ENTts.stop(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 
   /* ---------- Chuẩn hóa & chấm điểm ---------- */
   const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
@@ -185,5 +189,5 @@
   }
   function allLex(){ if(!LEX) buildLex(); return LEX; }
 
-  w.ENSpeech={esc,speak,stopSpeak,listVoices,pickVoice,getSpeed,norm,words,sim,letterSim,phoneSim,align,scoreSpeech,textSim,recSupported,createRec,lookup,allLex,numWord};
+  w.ENSpeech={esc,speak,speakDevice,stopSpeak,listVoices,pickVoice,getSpeed,norm,words,sim,letterSim,phoneSim,align,scoreSpeech,textSim,recSupported,createRec,lookup,allLex,numWord};
 })(window);

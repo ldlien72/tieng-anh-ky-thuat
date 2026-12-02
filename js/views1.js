@@ -127,7 +127,7 @@
     setTimeout(()=>E.startRun({title:'Bài tập Unit '+k,items:make(),regen:make,back:'#/bai/'+k,kind:'baitap'}),0); return '<p>Đang mở…</p>'; },'bai-hoc');
   E.route(/^\/bai\/(\d+)\/nghe$/,n=>{ const L=E.L(n); const sp=ST.load().settings.speed;
     const all=L.examples.map(d=>d.en).join(' ');
-    return '<p class="crumbs"><a href="#/bai/'+n+'">← Unit '+n+'</a></p><div class="hero"><h1>Nghe Unit '+n+': '+esc(L.title_en)+'</h1><p>Giọng máy en-US, dùng được khi không mạng. Chỉnh tốc độ:</p>'+speedSeg(sp)+'<p><button type="button" class="btn block" data-act="say" data-t="'+esc(all)+'">▶ Nghe tất cả câu mẫu</button></p></div>'+
+    return '<p class="crumbs"><a href="#/bai/'+n+'">← Unit '+n+'</a></p><div class="hero"><h1>Nghe Unit '+n+': '+esc(L.title_en)+'</h1><p>Giọng AI tiếng Anh Mỹ (nữ/nam). Chọn giọng và tốc độ:</p>'+E.voiceSeg()+speedSeg(sp)+'<p><button type="button" class="btn block" data-act="say" data-t="'+esc(all)+'">▶ Nghe tất cả câu mẫu</button></p></div>'+
       '<div class="card"><h3>Từng câu</h3>'+L.examples.map(d=>'<p>'+E.play(d.en)+' '+E.play(d.en,0.6).replace('▶','🐢')+' '+esc(d.en)+'<br><span class="muted">'+esc(d.vi)+'</span></p>').join('')+'</div>'+
       '<div class="card"><h3>Từ vựng</h3><p>'+L.vocab.concat(L.bonus).map(v=>'<button type="button" class="chipbtn" data-act="say" data-t="'+esc(v.w)+'">▶ '+esc(v.w)+'</button>').join(' ')+'</p></div>';
   },'bai-hoc');

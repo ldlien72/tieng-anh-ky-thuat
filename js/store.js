@@ -17,7 +17,7 @@
       attempts:[],
       wordScores:{},
       skillHist:{phatam:[],tuvung:[],hoithoai:[],nghe:[],nguphap:[],viet:[],doc:[],nho:[]},
-      settings:{speed:0.9, voice:'', dailyMin:15, role:'factory', srsNewPerDay:15, srsDecks:{textbook:true,bonus:true,tech:false}, focusDay:null, selectedDays:[], micSensitivity:'medium', micSilenceMs:2000},
+      settings:{speed:0.9, voice:'', ttsVoice:'f', dailyMin:15, role:'factory', srsNewPerDay:15, srsDecks:{textbook:true,bonus:true,tech:false}, focusDay:null, selectedDays:[], micSensitivity:'medium', micSilenceMs:2000},
       selfMode:false,
       srsCards:{},
       srsNewToday:{iso:'',n:0},
@@ -126,6 +126,9 @@
   }
   function setSpeed(v){
     const s=load(); s.settings.speed=v; save(s);
+  }
+  function setTtsVoice(v){
+    const s=load(); s.settings=s.settings||{}; s.settings.ttsVoice=(v==='m'?'m':'f'); save(s);
   }
   function micSettings(){
     const s=load(); const st=s.settings||{};
@@ -326,6 +329,6 @@
     return Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
   }
 
-  w.ENStore={load,save,addXP,bumpStreak,recordAttempt,weakWords,skillAvg,markDay,markUnit,setPlacement,setSpeed,micSettings,setMicSettings,todayISO,planDayNumber,levelOf,focusDay,setFocusDay,selectedDays,setSelectedDays,toggleSelectedDay,recordDayPractice,dayStatus,dayScore,
+  w.ENStore={load,save,addXP,bumpStreak,recordAttempt,weakWords,skillAvg,markDay,markUnit,setPlacement,setSpeed,setTtsVoice,micSettings,setMicSettings,todayISO,planDayNumber,levelOf,focusDay,setFocusDay,selectedDays,setSelectedDays,toggleSelectedDay,recordDayPractice,dayStatus,dayScore,
     srsId,srsGetDecks,srsSetDeck,srsReview,srsIntroduce,srsDueCards,srsDueCount,srsNewRemaining,srsStats,srsResetNewCounterIfNeeded};
 })(window);

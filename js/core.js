@@ -10,6 +10,12 @@
   E.go=h=>{ if(location.hash===h) w.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash=h; };
   E.band=s=>s>=80?'green':s>=60?'yellow':'red';
   E.play=(t,rate)=>'<button type="button" class="play" data-act="say" data-t="'+esc(t)+'"'+(rate?' data-rate="'+rate+'"':'')+' aria-label="Nghe">▶</button>';
+  E.voiceSeg=function(compact){
+    const v=(w.ENTts&&w.ENTts.voice)?w.ENTts.voice():'f';
+    const btn=(id,lab,aria)=>'<button type="button" data-act="tts-voice" data-v="'+id+'" class="'+(v===id?'on':'')+'" aria-label="'+aria+'">'+lab+'</button>';
+    return '<'+(compact?'span':'div')+' class="seg voice-seg'+(compact?' compact':'')+'">'+btn('f', compact?'Nữ':'Giọng nữ','Giọng nữ')+btn('m', compact?'Nam':'Giọng nam','Giọng nam')+'</'+(compact?'span':'div')+'>';
+  };
+
   E.allVocab=()=>{ const out=[]; w.EN_LESSONS.forEach(L=>{ L.vocab.forEach(v=>out.push(Object.assign({lesson:L.n,src:'textbook'},v))); L.bonus.forEach(v=>out.push(Object.assign({lesson:L.n,src:'bonus',bonus:true},v))); }); return out; };
   E.lessonVocab=(ns,withBonus)=>{ ns=[].concat(ns); const out=[]; ns.forEach(n=>{ const L=E.L(n); if(!L) return; L.vocab.forEach(v=>out.push(Object.assign({lesson:n,src:'textbook'},v))); if(withBonus) L.bonus.forEach(v=>out.push(Object.assign({lesson:n,src:'bonus',bonus:true},v))); }); return out; };
   E.sentences=ns=>{ ns=[].concat(ns); const out=[]; ns.forEach(n=>{ const L=E.L(n); if(!L) return; L.dialogue.forEach(d=>out.push({en:d.en,vi:d.vi,lesson:n})); L.grammar.forEach(g=>g.examples.forEach(x=>out.push({en:x.en,vi:x.vi,lesson:n}))); }); return out; };

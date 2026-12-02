@@ -362,3 +362,12 @@ select{max-width:100%;min-height:40px;border-radius:10px;border:1px solid var(--
 
 .rec-box .btn{min-height:40px}
 .rec-audio{max-width:100%}
+
+.voice-seg{margin:8px 0;flex-wrap:wrap}
+.voice-seg.compact{display:inline-flex;margin:0 0 0 6px;vertical-align:middle}
+.voice-seg.compact button{min-height:32px;padding:4px 10px;font-size:.9rem}
+.play-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pitch-legend .swatch{display:inline-block;width:18px;height:3px;vertical-align:middle;margin:0 2px 2px;border-radius:2px}
+.pitch-legend .swatch.ref{background:var(--violet,#6b4ce0);background-image:linear-gradient(90deg,var(--violet,#6b4ce0) 60%,transparent 0);background-size:8px 3px}
+.pitch-legend .swatch.you{background:var(--mic,#d1265d)}
+#tts-dl-msg{min-height:1.2em}

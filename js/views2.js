@@ -159,16 +159,18 @@
   /* ---------- Tiến độ ---------- */
   E.route(/^\/tien-do$/,()=>{ const s=ST.load(); const done=Object.keys(s.days).filter(k=>s.days[k]).length; const st=ST.srsStats();
     const sk=[['phatam','Phát âm'],['tuvung','Từ vựng'],['nguphap','Ngữ pháp'],['nghe','Nghe'],['viet','Viết'],['doc','Đọc'],['nho','Nhớ (SRS)'],['hoithoai','Hội thoại']].map(x=>{ const a=ST.skillAvg(x[0],10); return '<div class="skill-row"><span>'+x[1]+'</span><div class="bar"><span style="width:'+(a||0)+'%"></span></div><strong class="'+(a==null?'':E.band(a))+'">'+(a==null?'—':a+'%')+'</strong></div>'; }).join('');
-    const ms=ST.micSettings(); const voices=SP.listVoices(); const cv=s.settings.voice||'';
+    const ms=ST.micSettings();
     return '<div class="hero"><h1>Tiến độ</h1><div class="stat-row"><span>🔥 Chuỗi <strong>'+(s.streak.count||0)+'</strong> ngày</span> <span>⭐ <strong>'+s.xp+'</strong> XP</span> <span>Cấp <strong>'+ST.levelOf(s.xp)+'</strong></span> <span>Xong <strong>'+done+'/'+E.DAYS()+'</strong> ngày</span> <span>Đã thuộc <strong>'+st.learned+'</strong> từ</span></div></div>'+
       '<div class="card"><h3>Kỹ năng (10 lần gần nhất)</h3>'+sk+'</div>'+
       '<div class="card list"><a class="rowlink" href="#/on-yeu"><div class="badge">🔁</div><div class="grow"><strong>Từ cần ôn</strong></div></a><a class="rowlink" href="#/ke-hoach"><div class="badge">📅</div><div class="grow"><strong>Kế hoạch 60 ngày</strong></div></a><a class="rowlink" href="#/tu-dien"><div class="badge">📖</div><div class="grow"><strong>Từ điển giáo trình</strong></div></a><a class="rowlink" href="#/huong-dan"><div class="badge">ℹ️</div><div class="grow"><strong>Hướng dẫn & cách học</strong></div></a></div>'+
       '<div class="card"><h3>Cài đặt</h3><p>Giao diện: <button type="button" class="btn sm ghost" data-act="theme">Đổi sáng/tối</button></p><p>Tốc độ giọng máy:</p>'+E.speedSeg(s.settings.speed)+
-      '<p>Giọng đọc: <select id="voicesel" data-act="noop"><option value="">Tự chọn (en-US)</option>'+voices.map(v=>'<option value="'+esc(v.name)+'"'+(cv===v.name?' selected':'')+'>'+esc(v.name+' · '+v.lang)+'</option>').join('')+'</select></p>'+
+      '<p>Giọng đọc AI (tiếng Anh Mỹ, nghe như người bản ngữ):</p>'+E.voiceSeg()+
+      '<p class="muted mini">Chọn giọng nữ hoặc nam. Máy dùng cùng giọng này làm mẫu khi chấm ngữ điệu và trọng âm.</p>'+
+      '<p><button type="button" class="btn sm teal" data-act="tts-dl">Tải toàn bộ giọng đọc để học offline</button></p><p class="muted mini" id="tts-dl-msg">Tải giọng đang chọn (khoảng vài chục MB) để nghe khi không có mạng. Tiến độ học không bị ảnh hưởng.</p>'+
       '<p>Độ nhạy micro:</p><div class="seg">'+[['low','Thấp (nơi ồn)'],['medium','Vừa'],['high','Cao (nói nhỏ)']].map(x=>'<button type="button" data-act="mic-sens" data-v="'+x[0]+'" class="'+(ms.sensitivity===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
       '<p>Tự dừng sau khi im lặng:</p><div class="seg">'+[1200,2000,3000].map(x=>'<button type="button" data-act="mic-sil" data-v="'+x+'" class="'+(ms.silenceMs===x?'on':'')+'">'+(x/1000)+' giây</button>').join('')+'</div><p style="margin-top:8px"><a class="btn sm ghost" href="#/kiem-tra-mic">🎤 Kiểm tra micro</a></p>'+
       '<p>Thẻ mới mỗi ngày (SRS):</p><div class="seg">'+[10,15,25].map(x=>'<button type="button" data-act="srs-new" data-v="'+x+'" class="'+((s.settings.srsNewPerDay||15)===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
-      '<p style="margin-top:14px"><button type="button" class="btn sm ghost" data-act="export">Sao lưu tiến độ</button> <button type="button" class="btn sm ghost" data-act="reset">Xóa tiến độ</button></p></div>'+'<p class="ver-foot muted">Phiên bản <strong>'+(w.APP_VERSION||'v7')+'</strong> · <button type="button" class="btn sm ghost" data-act="app-update">Cập nhật / tải lại bản mới</button></p>';
+      '<p style="margin-top:14px"><button type="button" class="btn sm ghost" data-act="export">Sao lưu tiến độ</button> <button type="button" class="btn sm ghost" data-act="reset">Xóa tiến độ</button></p></div>'+'<p class="ver-foot muted">Phiên bản <strong>'+(w.APP_VERSION||'v8')+'</strong> · <button type="button" class="btn sm ghost" data-act="app-update">Cập nhật / tải lại bản mới</button></p>';
   },'tien-do');
   E.route(/^\/ke-hoach$/,()=>{ const todayN=ST.planDayNumber(); return '<p class="crumbs"><a href="#/tien-do">← Tiến độ</a></p><div class="hero"><h1>Kế hoạch 60 ngày</h1><p>01/12/2026 → 29/01/2027 · 115 unit theo thứ tự sách (2–3 unit/ngày), 8 ngày ôn + kiểm tra tuần, 2 ngày tổng ôn, thi cuối ngày 60.</p></div><div class="card">'+
     w.EN_PLAN.map(p=>{ const stt=ST.dayStatus(p.n); return '<div class="day'+(p.n===todayN?' today':'')+'"><label class="chk"><input type="checkbox" data-act="mark-day" data-n="'+p.n+'"'+(stt==='done'?' checked':'')+'></label><div class="grow"><a href="#/ngay/'+p.n+'"><strong>Ngày '+p.n+'</strong></a> <span class="date muted">'+p.wday+', '+p.date_vi+'</span>'+(p.kind==='test'?' <span class="tag red">Kiểm tra</span>':p.kind==='review'?' <span class="tag yellow">Ôn</span>':'')+'<div><strong>'+esc(p.title)+'</strong></div><div class="muted">'+esc(p.detail)+'</div><div class="mini">'+(p.kind==='study'||p.kind==='foundation'?p.lessons.map(n=>'<a href="#/bai/'+n+'">Unit '+n+'</a>').join(', '):E.rng(p.lessons))+(w.EN_TEST_DAYS[p.n]?' · <a href="#/quiz/'+w.EN_TEST_DAYS[p.n]+'">Đề</a>':'')+'</div></div></div>'; }).join('')+'</div>'; },'tien-do');
@@ -180,7 +182,7 @@
   /* ---------- Kiểm tra micro ---------- */
   E.route(/^\/kiem-tra-mic$/,()=>{ const V=w.ENVoice; const ok=(b,t,f)=>'<p>'+(b?'✅ ':'❌ ')+esc(b?t:f)+'</p>';
     const mode=V.micMode();
-    return {html:'<p class="crumbs"><a href="#/tien-do">← Tiến độ</a></p><div class="hero"><h1>Kiểm tra micro</h1><p>Dùng khi chế độ nói không chấm được.</p><p class="muted">Phiên bản <strong>'+(w.APP_VERSION||'v7')+'</strong></p><p><button type="button" class="btn sm" data-act="app-update">Cập nhật / tải lại bản mới</button></p></div>'+
+    return {html:'<p class="crumbs"><a href="#/tien-do">← Tiến độ</a></p><div class="hero"><h1>Kiểm tra micro</h1><p>Dùng khi chế độ nói không chấm được.</p><p class="muted">Phiên bản <strong>'+(w.APP_VERSION||'v8')+'</strong></p><p><button type="button" class="btn sm" data-act="app-update">Cập nhật / tải lại bản mới</button></p></div>'+
       '<div class="card"><h3>Trạng thái máy</h3>'+ok(V.isSecure(),'Đang mở qua HTTPS','Không phải HTTPS — micro sẽ bị chặn')+
       ok(!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),'Trình duyệt cho thu âm','Trình duyệt không cho thu âm')+
       ok(SP.recSupported(),'Có nhận dạng giọng (en-US)','Không có nhận dạng giọng — dùng Chrome')+
@@ -247,6 +249,6 @@
       case 'reset': if(confirm('Xóa toàn bộ tiến độ, XP và thẻ SRS?')){ localStorage.removeItem('tienganh_kt_v1'); E.go('#/hom-nay'); } break;
     }
   };
-  document.addEventListener('change',ev=>{ if(ev.target&&ev.target.id==='voicesel'){ const st=ST.load(); st.settings.voice=ev.target.value; ST.save(st); SP.speak('Hello, I am your new voice.'); } });
+  document.addEventListener('change',ev=>{ if(ev.target&&ev.target.id==='voicesel'){ const st=ST.load(); st.settings.voice=ev.target.value; ST.save(st); } });
   document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&ev.target&&ev.target.id==='tnin'){ ev.preventDefault(); const v=ev.target.value.trim(); if(v) tnAnswer(v); } });
 })(window);

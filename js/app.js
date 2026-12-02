@@ -14,7 +14,7 @@
       (it.ipa?'<div class="tpy">'+esc(it.ipa)+'</div>':'')+
       (it.forms?'<div class="muted">'+esc(it.forms)+'</div>':'')+
       (it.vi?'<div class="mean">'+esc(it.vi)+(it.typ?' <span class="tag">'+esc(it.typ)+'</span>':'')+'</div>':'')+
-      '<p style="margin:10px 0 0">'+E.play(it.text)+' '+E.play(it.text,0.6).replace('▶','🐢')+'</p></div>'+
+      '<p class="play-row" style="margin:10px 0 0">'+E.play(it.text)+' '+E.play(it.text,0.6).replace('▶','🐢')+' '+E.voiceSeg(true)+'</p></div>'+
       '<div class="mic-wrap"><div class="mic-rings"><i></i><i></i></div><button type="button" class="mic-btn" data-act="mic" aria-label="Nhấn để nói">🎤</button>'+
       '<canvas class="mic-meter" width="300" height="36"></canvas><div class="mic-hint">Nhấn micro một lần rồi đọc to</div><div class="mic-live muted"></div>'+
       '<button type="button" class="btn sm ghost mic-stop" data-act="mic-stop" hidden>Kết thúc</button></div>'+
@@ -76,6 +76,19 @@
     return h;
   }
   function intoPanel(text,res){
+    const pro=w.ENTts&&w.ENTts.scoreProsody?w.ENTts.scoreProsody(text,res):null;
+    if(pro){
+      const tips=[];
+      if(pro.endTip) tips.push(pro.endTip);
+      if(pro.rTip) tips.push(pro.rTip);
+      if(!tips.length){
+        if(pro.score>=80) tips.push('Ngữ điệu khớp tốt với giọng mẫu.');
+        else tips.push('Hãy đọc theo đường cao độ của mẫu (nét đứt) và nhấn đúng từ chính.');
+      }
+      const cls=pro.score>=80?'green':pro.score>=55?'yellow':'';
+      return '<div class="voice-panel"><h3>Ngữ điệu so với giọng mẫu</h3>'+w.ENTts.overlaySVG(pro,320,90)+
+        '<p class="muted">'+tips.join(' ')+' <strong class="'+cls+'">Ngữ điệu '+pro.score+' điểm.</strong></p></div>';
+    }
     const into=w.ENVoice.intonation(res.frames); if(!into) return '';
     const exp=expectedDir(text); const ok=(exp===into.dir)||(exp==='down'&&into.dir==='flat');
     return '<div class="voice-panel"><h3>Ngữ điệu (phân tích trên máy)</h3>'+w.ENVoice.contourSVG(into,300,70)+
@@ -97,8 +110,21 @@
         }
       }catch(e){}
     }
+    if(w.ENTts&&w.ENTts.scoreProsody){
+      try{
+        const pro=w.ENTts.scoreProsody(text,res);
+        if(pro){
+          sc.prosody=pro;
+          let delta=Math.round(0.35*(pro.score-sc.score));
+          if(sc.score>=80) delta=Math.max(-12,Math.min(8,delta));
+          else if(sc.score>=50) delta=Math.max(-10,Math.min(15,delta));
+          else delta=Math.max(-5,Math.min(6,delta));
+          sc.score=Math.max(0,Math.min(100,sc.score+delta));
+        }
+      }catch(e){}
+    }
     let h=scoreBlock(sc,'<p class="rec-line">'+(src==='offline'?'Nhận dạng offline nghe được':'Máy nghe được')+': “'+esc(sc.heard||'…')+'”</p>');
-    if(sentence) h+=intoPanel(text,res);
+    h+=intoPanel(text,res);
     h+=audioBox(res,text);
     return {html:h, score:sc.score, items:sc.items};
   }
@@ -109,7 +135,7 @@
     const why=(res.error&&res.error!=='no-text'&&res.errMsg)?'<div class="notice mic-err" data-err="'+esc(res.error)+'">⚠️ '+esc(res.errMsg)+'</div>':'';
     let h=why+'<div class="notice">🔊 Chrome không trả về chữ, nên máy <strong>chấm theo âm thanh</strong> (số âm tiết, trọng âm, tốc độ, độ rõ — '+ac.nDet+'/'+ac.nExp+' âm tiết). Điểm này là ước lượng, chưa kiểm tra được đúng từ.</div>'+
       scoreBlock(ac,'');
-    if(sentence) h+=intoPanel(text,res);
+    h+=intoPanel(text,res);
     h+=audioBox(res,text);
     return {html:h, score:ac.score, items:ac.items, acoustic:true};
   }
@@ -257,6 +283,8 @@
     const el=ev.target.closest('[data-act]'); if(!el) return;
     const act=el.getAttribute('data-act');
     if(act==='say'){ ev.preventDefault(); SP.speak(el.getAttribute('data-t'), el.getAttribute('data-rate')?Number(el.getAttribute('data-rate')):undefined); return; }
+    if(act==='tts-voice'){ ev.preventDefault(); const v=el.getAttribute('data-v')==='m'?'m':'f'; if(w.ENTts) w.ENTts.setVoice(v); else ST.setTtsVoice(v); SP.speak('Hello, I am your new voice.'); return; }
+    if(act==='tts-dl'){ ev.preventDefault(); E.downloadVoices(el); return; }
     if(act==='mic'){ const card=el.closest('.speak-card'); const inRun=location.hash==='#/run'&&E.RUN&&E.cur()&&E.cur().type==='speak';
       bindMic(card,(score,items)=>{ if(inRun){ const st=E.RUN.state; st.best=Math.max(st.best||0,score); st.items=items; } if(E.onCardScore) E.onCardScore(card,score,items); }); return; }
     if(act==='mic-stop'){ w.ENVoice.stop('tap'); return; }
@@ -307,7 +335,7 @@
     if(btn){ btn.disabled=true; btn.textContent='Đang cập nhật…'; }
     try{
       if(navigator.serviceWorker){ const regs=await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.unregister())); }
-      if(window.caches){ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('takt-')&&k!=='takt-models').map(k=>caches.delete(k))); }
+      if(window.caches){ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('takt-')&&k!=='takt-models'&&k!=='takt-audio').map(k=>caches.delete(k))); }
     }catch(e){}
     location.reload();
   };
